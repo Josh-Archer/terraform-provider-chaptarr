@@ -383,7 +383,7 @@ func (r *postgresDatabaseResource) resolveRolePassword(ctx context.Context, cred
 
 	if bridgeURL != "" && bridgeToken != "" {
 		parsed, err := url.Parse(bridgeURL)
-		if err != nil || parsed.Hostname() == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || (parsed.Scheme != "https" && !(parsed.Scheme == "http" && isLoopbackHost(parsed.Hostname()))) {
+		if err != nil || parsed.Hostname() == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" || (parsed.Scheme != "https" && (parsed.Scheme != "http" || !isLoopbackHost(parsed.Hostname()))) {
 			r.addError(resp, "Invalid Bridge URL", "The bridge URL must use HTTPS, or HTTP on a loopback address, and must not contain credentials, a query, or a fragment.")
 			return ""
 		}
