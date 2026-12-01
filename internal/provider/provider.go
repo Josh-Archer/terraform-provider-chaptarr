@@ -34,10 +34,11 @@ type ChaptarrProvider struct {
 }
 
 type providerModel struct {
-	URL                types.String `tfsdk:"url"`
-	APIKey             types.String `tfsdk:"api_key"`
-	InsecureSkipVerify types.Bool   `tfsdk:"insecure_skip_verify"`
-	RequestTimeout     types.Int64  `tfsdk:"request_timeout_seconds"`
+	URL                       types.String `tfsdk:"url"`
+	APIKey                    types.String `tfsdk:"api_key"`
+	InsecureSkipVerify        types.Bool   `tfsdk:"insecure_skip_verify"`
+	ConfirmInsecureSkipVerify types.Bool   `tfsdk:"confirm_insecure_skip_verify"`
+	RequestTimeout            types.Int64  `tfsdk:"request_timeout_seconds"`
 }
 
 type providerConfig struct {
@@ -76,7 +77,11 @@ func (p *ChaptarrProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 				Sensitive:           true,
 			},
 			"insecure_skip_verify": schema.BoolAttribute{
-				MarkdownDescription: "Skip TLS certificate verification. Defaults to `false`. Use only for explicitly trusted private endpoints.",
+				MarkdownDescription: "Skip TLS certificate and hostname verification. Defaults to `false`. This exposes API credentials and traffic to man-in-the-middle attacks. Never enable in production. Requires `confirm_insecure_skip_verify = true`.",
+				Optional:            true,
+			},
+			"confirm_insecure_skip_verify": schema.BoolAttribute{
+				MarkdownDescription: "Explicitly acknowledge the risk of disabling TLS verification with `insecure_skip_verify`. Defaults to `false`. Set only for trusted, isolated development or test endpoints.",
 				Optional:            true,
 			},
 			"request_timeout_seconds": schema.Int64Attribute{
@@ -203,6 +208,9 @@ func resolveProviderConfig(data providerModel, getenv func(string) string) (prov
 	if data.InsecureSkipVerify.IsUnknown() {
 		diagnostics.AddError("Unknown TLS verification setting", "`insecure_skip_verify` must be known while configuring the provider.")
 	}
+	if data.InsecureSkipVerify.ValueBool() && !data.ConfirmInsecureSkipVerify.ValueBool() {
+		diagnostics.AddError("TLS verification bypass requires confirmation", "Set `confirm_insecure_skip_verify = true` explicitly to acknowledge the risk, or leave TLS verification enabled. Disabling verification exposes API credentials and traffic to man-in-the-middle attacks.")
+	}
 	if data.RequestTimeout.IsUnknown() {
 		diagnostics.AddError("Unknown request timeout", "`request_timeout_seconds` must be known while configuring the provider.")
 	}
@@ -226,10 +234,6 @@ func resolveProviderConfig(data providerModel, getenv func(string) string) (prov
 		return providerConfig{}, diagnostics
 	}
 
-	insecure := false
-	if !data.InsecureSkipVerify.IsNull() && !data.InsecureSkipVerify.IsUnknown() {
-		insecure = data.InsecureSkipVerify.ValueBool()
-	}
 	timeout := client.DefaultRequestTimeout
 	if !data.RequestTimeout.IsNull() && !data.RequestTimeout.IsUnknown() {
 		seconds := data.RequestTimeout.ValueInt64()
@@ -243,7 +247,7 @@ func resolveProviderConfig(data providerModel, getenv func(string) string) (prov
 	return providerConfig{
 		baseURL:            baseURL,
 		apiKey:             apiKey,
-		insecureSkipVerify: insecure,
+		insecureSkipVerify: data.InsecureSkipVerify.ValueBool(),
 		requestTimeout:     timeout,
 	}, diagnostics
 }

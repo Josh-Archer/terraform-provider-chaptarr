@@ -27,9 +27,14 @@ write-only provider schema and are never stored in Terraform state.
   subpaths are preserved.
 - `api_key` (optional, sensitive): Chaptarr API key. Prefer
   `CHAPTARR_API_KEY`; the value is sent only as `X-Api-Key`.
-- `insecure_skip_verify` (optional): disables TLS certificate validation when
-  true. Defaults to false and should be used only for a deliberately trusted
-  private endpoint.
+- `insecure_skip_verify` (optional) defaults to `false`. Setting it to `true`
+  disables TLS certificate and hostname verification, exposing API credentials
+  and traffic to man-in-the-middle attacks. Use only for trusted, isolated
+  development or test endpoints. Keep verification enabled in production.
+- `confirm_insecure_skip_verify` (optional) defaults to `false`. Set it
+  explicitly to `true` to acknowledge the risk when using
+  `insecure_skip_verify = true`. Setting confirmation alone leaves
+  verification enabled.
 - `request_timeout_seconds` (optional): bounds the entire API operation,
   including safe-read retries. The schema documents and validates its range.
 
