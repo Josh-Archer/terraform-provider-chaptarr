@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.11.27](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.26...v0.11.27) (2026-12-01)
+
+
+### Bug Fixes
+
+* harden PostgreSQL bridge credential resolution ([#143](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/143)) ([c7ec57c](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/c7ec57cd2a3be7479351d00a5985a4b3f84c4746))
+
+
+### Build System
+
+* **deps:** bump the codeql-action group with 3 updates ([#147](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/147)) ([8673ea8](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/8673ea821aed43fa690bff2ad8b6507f69e9b7c0))
+
+
+### Continuous Integration
+
+* monitor Go vulnerabilities on a schedule ([#144](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/144)) ([1fd0516](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/1fd05166164aee50e9b420174d32075d7db437a2))
+* track registry installation failures ([#145](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/145)) ([bf62fe8](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/bf62fe8270911fdc3745cbf5b11ada0067f80b47))
+
 ## [0.11.26](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.25...v0.11.26) (2026-11-25)
 
 
