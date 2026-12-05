@@ -157,10 +157,11 @@ func TestResolveProviderConfigExplicitValuesTakePrecedence(t *testing.T) {
 	t.Parallel()
 
 	config, diagnostics := resolveProviderConfig(providerModel{
-		URL:                types.StringValue("https://configured.example.test/subpath"),
-		APIKey:             types.StringValue(providerSyntheticKey),
-		InsecureSkipVerify: types.BoolValue(true),
-		RequestTimeout:     types.Int64Value(45),
+		URL:                       types.StringValue("https://configured.example.test/subpath"),
+		APIKey:                    types.StringValue(providerSyntheticKey),
+		InsecureSkipVerify:        types.BoolValue(true),
+		ConfirmInsecureSkipVerify: types.BoolValue(true),
+		RequestTimeout:            types.Int64Value(45),
 	}, func(string) string {
 		return "environment-value-that-must-not-win"
 	})
@@ -172,6 +173,39 @@ func TestResolveProviderConfigExplicitValuesTakePrecedence(t *testing.T) {
 	}
 	if !config.insecureSkipVerify || config.requestTimeout != 45*time.Second {
 		t.Fatalf("explicit settings were not preserved: %#v", config)
+	}
+}
+
+func TestResolveProviderConfigRequiresExplicitTLSBypassConfirmation(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name         string
+		skipVerify   types.Bool
+		confirmation types.Bool
+		wantError    bool
+		wantBypass   bool
+	}{
+		{name: "omitted confirmation", skipVerify: types.BoolValue(true), wantError: true},
+		{name: "false confirmation", skipVerify: types.BoolValue(true), confirmation: types.BoolValue(false), wantError: true},
+		{name: "unknown confirmation", skipVerify: types.BoolValue(true), confirmation: types.BoolUnknown(), wantError: true},
+		{name: "explicit confirmation", skipVerify: types.BoolValue(true), confirmation: types.BoolValue(true), wantBypass: true},
+		{name: "confirmation alone", confirmation: types.BoolValue(true)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			config, diagnostics := resolveProviderConfig(providerModel{
+				URL:                       types.StringValue("https://example.test"),
+				APIKey:                    types.StringValue(providerSyntheticKey),
+				InsecureSkipVerify:        tc.skipVerify,
+				ConfirmInsecureSkipVerify: tc.confirmation,
+			}, func(string) string { return "" })
+			if diagnostics.HasError() != tc.wantError {
+				t.Fatalf("unexpected diagnostics: %v", diagnostics)
+			}
+			if config.insecureSkipVerify != tc.wantBypass {
+				t.Errorf("TLS verification bypass = %t, want %t", config.insecureSkipVerify, tc.wantBypass)
+			}
+		})
 	}
 }
 
@@ -232,10 +266,11 @@ func TestConfigurePerformsNoNetworkIO(t *testing.T) {
 	p.Schema(context.Background(), provider.SchemaRequest{}, schemaResponse)
 	typeValue := schemaResponse.Schema.Type().TerraformType(context.Background())
 	raw := tftypes.NewValue(typeValue, map[string]tftypes.Value{
-		"url":                     tftypes.NewValue(tftypes.String, server.URL+"/proxy/"),
-		"api_key":                 tftypes.NewValue(tftypes.String, providerSyntheticKey),
-		"insecure_skip_verify":    tftypes.NewValue(tftypes.Bool, false),
-		"request_timeout_seconds": tftypes.NewValue(tftypes.Number, int64(30)),
+		"url":                          tftypes.NewValue(tftypes.String, server.URL+"/proxy/"),
+		"api_key":                      tftypes.NewValue(tftypes.String, providerSyntheticKey),
+		"insecure_skip_verify":         tftypes.NewValue(tftypes.Bool, false),
+		"confirm_insecure_skip_verify": tftypes.NewValue(tftypes.Bool, nil),
+		"request_timeout_seconds":      tftypes.NewValue(tftypes.Number, int64(30)),
 	})
 
 	configureResponse := &provider.ConfigureResponse{}
