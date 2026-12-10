@@ -295,3 +295,47 @@ func TestNotificationTriggersMustMatchEnableBeforeTest(t *testing.T) {
 		t.Fatal("notification enablement did not follow Chaptarr event triggers")
 	}
 }
+
+func TestIndexerRefreshReadsSupportsNarratorMetadata(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/api/v1/indexer/1":
+			_, _ = w.Write([]byte(`{"id":1,"name":"MAM","implementationName":"MyAnonamouse","implementation":"MyAnonamouse","configContract":"MyAnonamouseSettings","enable":false,"enableRss":true,"enableAutomaticSearch":true,"enableInteractiveSearch":true,"supportsRss":true,"supportsSearch":true,"supportsNarratorMetadata":true,"protocol":"torrent","priority":25,"downloadClientId":0,"fields":[]}`))
+		case "/api/v1/indexer/2":
+			_, _ = w.Write([]byte(`{"id":2,"name":"Torznab","implementationName":"Torznab","implementation":"Torznab","configContract":"TorznabSettings","enable":false,"enableRss":true,"enableAutomaticSearch":true,"enableInteractiveSearch":true,"supportsRss":true,"supportsSearch":true,"supportsNarratorMetadata":null,"protocol":"torrent","priority":25,"downloadClientId":0,"fields":[]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	apiClient, err := client.New(client.Config{BaseURL: server.URL, APIKey: "indexer-narrator-key", UserAgent: "test/1.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	instance := &indexerResource{client: apiClient}
+	for _, tc := range []struct {
+		id     string
+		isNull bool
+		want   bool
+	}{
+		{id: "1", isNull: false, want: true},
+		{id: "2", isNull: true},
+	} {
+		state := emptyStateForResource(t, instance)
+		model := indexerModel{ID: types.StringValue(tc.id)}
+		var diagnostics diag.Diagnostics
+		instance.refresh(t.Context(), &model, &state, &diagnostics)
+		if diagnostics.HasError() {
+			t.Fatalf("indexer %s refresh diagnostics: %v", tc.id, diagnostics)
+		}
+		if tc.isNull {
+			if !model.SupportsNarratorMetadata.IsNull() {
+				t.Fatalf("indexer %s supports_narrator_metadata = %v, want null", tc.id, model.SupportsNarratorMetadata)
+			}
+		} else if model.SupportsNarratorMetadata.IsNull() || model.SupportsNarratorMetadata.ValueBool() != tc.want {
+			t.Fatalf("indexer %s supports_narrator_metadata = %v, want %v", tc.id, model.SupportsNarratorMetadata, tc.want)
+		}
+	}
+}

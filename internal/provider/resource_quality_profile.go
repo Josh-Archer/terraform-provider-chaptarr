@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -33,6 +34,7 @@ type qualityProfileModel struct {
 	Name                           types.String `tfsdk:"name"`
 	ProfileType                    types.String `tfsdk:"profile_type"`
 	UpgradeAllowed                 types.Bool   `tfsdk:"upgrade_allowed"`
+	ConfirmAutomaticUpgrades       types.Bool   `tfsdk:"confirm_automatic_upgrades"`
 	PreferCustomFormatsOverQuality types.Bool   `tfsdk:"prefer_custom_formats_over_quality"`
 	ConvertToQualityID             types.Int64  `tfsdk:"convert_to_quality_id"`
 	Cutoff                         types.Int64  `tfsdk:"cutoff"`
@@ -73,6 +75,7 @@ type qualityProfileAPI struct {
 	Name                           string                  `json:"name"`
 	ProfileType                    string                  `json:"profileType"`
 	UpgradeAllowed                 bool                    `json:"upgradeAllowed"`
+	ConfirmAutomaticUpgrades       bool                    `json:"confirmAutomaticUpgrades"`
 	PreferCustomFormatsOverQuality bool                    `json:"preferCustomFormatsOverQuality"`
 	ConvertMP3ToM4B                bool                    `json:"convertMp3ToM4b"`
 	ConvertToQualityID             *int64                  `json:"convertToQualityId"`
@@ -141,6 +144,7 @@ func (r *qualityProfileResource) Schema(_ context.Context, _ resource.SchemaRequ
 			"name":                               schema.StringAttribute{Required: true},
 			"profile_type":                       schema.StringAttribute{Required: true, Validators: []validator.String{stringvalidator.OneOf("audiobook", "ebook")}},
 			"upgrade_allowed":                    schema.BoolAttribute{Required: true},
+			"confirm_automatic_upgrades":         schema.BoolAttribute{Optional: true, Computed: true, PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}, MarkdownDescription: "Require confirmation before applying automatic upgrades."},
 			"prefer_custom_formats_over_quality": schema.BoolAttribute{Required: true},
 			"convert_to_quality_id":              schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Optional conversion target quality. Omit to disable conversion."},
 			"cutoff":                             schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}},
@@ -198,6 +202,9 @@ func (r *qualityProfileResource) Update(ctx context.Context, req resource.Update
 		return
 	}
 	mergeQualityProfileServerOwned(current, &payload)
+	if plan.ConfirmAutomaticUpgrades.IsNull() || plan.ConfirmAutomaticUpgrades.IsUnknown() {
+		payload.ConfirmAutomaticUpgrades = current.ConfirmAutomaticUpgrades
+	}
 	updateProfile(ctx, r.client, "/api/v1/qualityprofile/"+strconv.FormatInt(id, 10), payload, "quality profile", &resp.Diagnostics)
 	if !resp.Diagnostics.HasError() {
 		r.refresh(ctx, &plan, &resp.State, &resp.Diagnostics)
@@ -221,7 +228,7 @@ func qualityProfilePayload(ctx context.Context, model qualityProfileModel, id in
 	diagnostics.Append(model.Items.ElementsAs(ctx, &items, false)...)
 	var formats []formatItemModel
 	diagnostics.Append(model.FormatItems.ElementsAs(ctx, &formats, false)...)
-	payload := qualityProfileAPI{ID: id, Name: model.Name.ValueString(), ProfileType: model.ProfileType.ValueString(), UpgradeAllowed: valueBool(model.UpgradeAllowed), PreferCustomFormatsOverQuality: valueBool(model.PreferCustomFormatsOverQuality), ConvertToQualityID: intPointer(model.ConvertToQualityID), Cutoff: valueInt64(model.Cutoff), Items: make([]qualityProfileItemAPI, 0, len(items)), MinimumFormatScore: valueInt64(model.MinimumFormatScore), CutoffFormatScore: valueInt64(model.CutoffFormatScore), FormatItems: make([]formatItemAPI, 0, len(formats))}
+	payload := qualityProfileAPI{ID: id, Name: model.Name.ValueString(), ProfileType: model.ProfileType.ValueString(), UpgradeAllowed: valueBool(model.UpgradeAllowed), ConfirmAutomaticUpgrades: valueBool(model.ConfirmAutomaticUpgrades), PreferCustomFormatsOverQuality: valueBool(model.PreferCustomFormatsOverQuality), ConvertToQualityID: intPointer(model.ConvertToQualityID), Cutoff: valueInt64(model.Cutoff), Items: make([]qualityProfileItemAPI, 0, len(items)), MinimumFormatScore: valueInt64(model.MinimumFormatScore), CutoffFormatScore: valueInt64(model.CutoffFormatScore), FormatItems: make([]formatItemAPI, 0, len(formats))}
 	payload.ConvertMP3ToM4B = payload.ConvertToQualityID != nil && *payload.ConvertToQualityID == 12
 	for _, item := range items {
 		payload.Items = append(payload.Items, qualityItemPayload(ctx, item, diagnostics))
@@ -403,7 +410,7 @@ func qualityProfileState(ctx context.Context, current qualityProfileAPI, diagnos
 	}
 	return qualityProfileModel{
 		ID: types.StringValue(strconv.FormatInt(current.ID, 10)), Name: types.StringValue(current.Name), ProfileType: types.StringValue(current.ProfileType),
-		UpgradeAllowed: types.BoolValue(current.UpgradeAllowed), PreferCustomFormatsOverQuality: types.BoolValue(current.PreferCustomFormatsOverQuality), ConvertToQualityID: nullableInt(current.ConvertToQualityID),
+		UpgradeAllowed: types.BoolValue(current.UpgradeAllowed), ConfirmAutomaticUpgrades: types.BoolValue(current.ConfirmAutomaticUpgrades), PreferCustomFormatsOverQuality: types.BoolValue(current.PreferCustomFormatsOverQuality), ConvertToQualityID: nullableInt(current.ConvertToQualityID),
 		Cutoff: types.Int64Value(current.Cutoff), Items: qualityItems, MinimumFormatScore: types.Int64Value(current.MinimumFormatScore), CutoffFormatScore: types.Int64Value(current.CutoffFormatScore), FormatItems: listObjectState(ctx, formatItemType(), formats, diagnostics),
 	}, !diagnostics.HasError()
 }

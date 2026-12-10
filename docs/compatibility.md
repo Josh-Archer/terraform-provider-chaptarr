@@ -14,7 +14,7 @@ This file is generated from `compatibility/chaptarr.json`. Run `go run ./tools/c
 
 ## Pinned contract coverage
 
-The provider contract is Chaptarr `0.9.965` (`v0.9.965`, commit `e67374f4b3fed01bbf08f18672add944062fcb49`). It records 30 implemented resource targets and 54 implemented data-source targets. Representative acceptance proves only tag lifecycle and safe API/system reads; it does not claim live coverage of every target.
+The provider contract is Chaptarr `0.9.1000` (`v0.9.1000`, commit `04c1ed1fba2ba08b72ea5e80f85578eaa076ffe3`). It records 30 implemented resource targets and 54 implemented data-source targets. Representative acceptance proves only tag lifecycle and safe API/system reads; it does not claim live coverage of every target.
 
 Resources: `chaptarr_author`, `chaptarr_book`, `chaptarr_conversion_config`, `chaptarr_custom_filter`, `chaptarr_custom_format`, `chaptarr_delay_profile`, `chaptarr_development_config`, `chaptarr_download_client`, `chaptarr_download_client_config`, `chaptarr_hardcover_config`, `chaptarr_host_config`, `chaptarr_import_list`, `chaptarr_import_list_exclusion`, `chaptarr_indexer`, `chaptarr_indexer_config`, `chaptarr_media_management_config`, `chaptarr_metadata`, `chaptarr_metadata_profile`, `chaptarr_metadata_provider_config`, `chaptarr_naming_config`, `chaptarr_notification`, `chaptarr_proxy`, `chaptarr_quality_definition`, `chaptarr_quality_profile`, `chaptarr_release_profile`, `chaptarr_remote_path_mapping`, `chaptarr_root_folder`, `chaptarr_series`, `chaptarr_tag`, `chaptarr_ui_config`.
 

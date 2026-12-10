@@ -38,14 +38,14 @@ func TestQualityProfilePayloadSupportsAudiobookAndEbook(t *testing.T) {
 			item := qualityItemModel{ID: types.Int64Value(groupID), Name: types.StringValue(mediaType + " group"), QualityID: types.Int64Null(), QualityName: types.StringNull(), QualityIsConversionTarget: types.BoolNull(), Allowed: types.BoolValue(true), Items: listObjectState(t.Context(), qualityLeafType(), children, &diagnostics)}
 			formatOne := formatItemModel{FormatID: types.Int64Value(3), BuiltInKey: types.StringValue("first"), Name: types.StringValue("First"), Score: types.Int64Value(20)}
 			formatTwo := formatItemModel{FormatID: types.Int64Value(4), BuiltInKey: types.StringValue("second"), Name: types.StringValue("Second"), Score: types.Int64Value(10)}
-			model := qualityProfileModel{Name: types.StringValue("Profile"), ProfileType: types.StringValue(mediaType), UpgradeAllowed: types.BoolValue(true), PreferCustomFormatsOverQuality: types.BoolValue(mediaType == "audiobook"), ConvertToQualityID: types.Int64Value(qualityID), Cutoff: types.Int64Value(qualityID), MinimumFormatScore: types.Int64Value(0), CutoffFormatScore: types.Int64Value(0)}
+			model := qualityProfileModel{Name: types.StringValue("Profile"), ProfileType: types.StringValue(mediaType), UpgradeAllowed: types.BoolValue(true), ConfirmAutomaticUpgrades: types.BoolValue(mediaType == "audiobook"), PreferCustomFormatsOverQuality: types.BoolValue(mediaType == "audiobook"), ConvertToQualityID: types.Int64Value(qualityID), Cutoff: types.Int64Value(qualityID), MinimumFormatScore: types.Int64Value(0), CutoffFormatScore: types.Int64Value(0)}
 			model.Items = listObjectState(t.Context(), qualityItemType(), []qualityItemModel{item}, &diagnostics)
 			model.FormatItems = listObjectState(t.Context(), formatItemType(), []formatItemModel{formatOne, formatTwo}, &diagnostics)
 			payload := qualityProfilePayload(t.Context(), model, 0, &diagnostics)
 			if diagnostics.HasError() || !validateQualityProfile(payload, &diagnostics) {
 				t.Fatalf("%s payload diagnostics: %v", mediaType, diagnostics)
 			}
-			if payload.ProfileType != mediaType || payload.ConvertToQualityID == nil || *payload.ConvertToQualityID != qualityID || len(payload.Items) != 1 || payload.Items[0].ID != groupID || payload.Items[0].Name != mediaType+" group" || len(payload.Items[0].Items) != 2 {
+			if payload.ProfileType != mediaType || payload.ConfirmAutomaticUpgrades != (mediaType == "audiobook") || payload.ConvertToQualityID == nil || *payload.ConvertToQualityID != qualityID || len(payload.Items) != 1 || payload.Items[0].ID != groupID || payload.Items[0].Name != mediaType+" group" || len(payload.Items[0].Items) != 2 {
 				t.Fatalf("unexpected %s payload: %#v", mediaType, payload)
 			}
 			if len(payload.FormatItems) != 2 || payload.FormatItems[0].Format != 3 || payload.FormatItems[1].Format != 4 {
@@ -57,7 +57,7 @@ func TestQualityProfilePayloadSupportsAudiobookAndEbook(t *testing.T) {
 				t.Fatalf("%s state conversion failed: %v", mediaType, diagnostics)
 			}
 			roundTrip := qualityProfilePayload(t.Context(), roundTripState, 44, &diagnostics)
-			if diagnostics.HasError() || roundTrip.Items[0].ID != groupID || roundTrip.Items[0].Name != mediaType+" group" || roundTrip.Items[0].Items[0].Quality.ID != qualityID || roundTrip.Items[0].Items[1].Quality.ID != secondQualityID {
+			if diagnostics.HasError() || roundTrip.ConfirmAutomaticUpgrades != (mediaType == "audiobook") || roundTrip.Items[0].ID != groupID || roundTrip.Items[0].Name != mediaType+" group" || roundTrip.Items[0].Items[0].Quality.ID != qualityID || roundTrip.Items[0].Items[1].Quality.ID != secondQualityID {
 				t.Fatalf("%s ordered group identity did not round trip: %#v diagnostics=%v", mediaType, roundTrip.Items, diagnostics)
 			}
 		})

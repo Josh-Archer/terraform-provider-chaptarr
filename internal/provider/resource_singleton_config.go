@@ -433,6 +433,8 @@ var singletonConfigDefinitions = []singletonConfigDefinition{
 			stringConfigField("backup_folder", "backupFolder", "Backup folder path."),
 			intConfigField("backup_interval", "backupInterval", "Backup interval."),
 			intConfigField("backup_retention", "backupRetention", "Backup retention period."),
+			boolConfigField("backup_include_logs_and_cache", "backupIncludeLogsAndCache", "Whether backups include logs and cache."),
+			stringConfigField("allowed_hosts", "allowedHosts", "Comma-separated allowed Host header values."),
 			boolConfigField("trust_cgnat_ip_addresses", "trustCgnatIpAddresses", "Whether CGNAT addresses are treated as trusted local addresses."),
 			stringConfigField("oidc_authority", "oidcAuthority", "OIDC authority URL."),
 			stringConfigField("oidc_client_id", "oidcClientId", "OIDC client identifier."),
@@ -491,6 +493,7 @@ var singletonConfigDefinitions = []singletonConfigDefinition{
 			boolConfigField("copy_using_hardlinks", "copyUsingHardlinks", "Use hardlinks when copying."),
 			boolConfigField("import_extra_files", "importExtraFiles", "Import additional file extensions."),
 			stringConfigField("extra_file_extensions", "extraFileExtensions", "Additional imported file extensions."),
+			stringConfigField("cover_download_scope", "coverDownloadScope", "Scope of book covers to download: allBooks or libraryBooks."),
 		},
 	},
 	{

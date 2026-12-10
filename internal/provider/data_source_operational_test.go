@@ -99,14 +99,21 @@ func TestBackupsDataSourceRedactsServerPaths(t *testing.T) {
 	t.Parallel()
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || r.URL.Path != "/api/v1/system/backup" || r.Header.Get("X-Api-Key") != operationalSyntheticAPIKey {
+		if r.Method != http.MethodGet || r.Header.Get("X-Api-Key") != operationalSyntheticAPIKey {
 			t.Fatalf("unexpected backup request: %s %s", r.Method, r.URL.String())
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`[
-			{"id":9,"name":"/private/var/chaptarr/Backups/manual/second.zip","path":"/private/var/chaptarr/Backups/manual/second.zip","type":"manual","size":2048,"time":"2026-10-02T00:00:00Z"},
-			{"id":2,"name":"first.zip","path":"/private/var/chaptarr/Backups/scheduled/first.zip","type":"scheduled","size":1024,"time":"2026-10-01T00:00:00Z"}
-		]`))
+		switch r.URL.Path {
+		case "/api/v1/system/backup":
+			_, _ = w.Write([]byte(`[
+				{"id":9,"name":"/private/var/chaptarr/Backups/manual/second.zip","path":"/private/var/chaptarr/Backups/manual/second.zip","type":"manual","size":2048,"time":"2026-10-02T00:00:00Z"},
+				{"id":2,"name":"first.zip","path":"/private/var/chaptarr/Backups/scheduled/first.zip","type":"scheduled","size":1024,"time":"2026-10-01T00:00:00Z"}
+			]`))
+		case "/api/v1/system/backup/status":
+			_, _ = w.Write([]byte(`{"pendingRestore":false,"canCancelRestore":false,"restoreFailed":false,"scheduleDisabled":true,"databaseBackupUnavailableReason":"External PostgreSQL"}`))
+		default:
+			t.Fatalf("unexpected backup path: %s", r.URL.Path)
+		}
 	}))
 	defer server.Close()
 
@@ -133,6 +140,21 @@ func TestBackupsDataSourceRedactsServerPaths(t *testing.T) {
 		"Backups/manual",
 		"Backups/scheduled",
 	)
+	if !state.Status.IsNull() {
+		t.Fatalf("expected null status when include_status is omitted: %+v", state.Status)
+	}
+
+	req, resp = operationalReadRequest(t, instance, map[string]tftypes.Value{
+		"include_status": tftypes.NewValue(tftypes.Bool, true),
+	})
+	instance.Read(t.Context(), req, resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected include_status diagnostics: %v", resp.Diagnostics)
+	}
+	resp.Diagnostics.Append(resp.State.Get(t.Context(), &state)...)
+	if resp.Diagnostics.HasError() || state.Status.IsNull() {
+		t.Fatalf("expected non-null backup status: %+v diags=%v", state.Status, resp.Diagnostics)
+	}
 }
 
 func TestSettingsBackupsDataSourceModesAndRedaction(t *testing.T) {
@@ -492,6 +514,8 @@ func TestPendingAuthorImportDataSourceOperationsAndRedaction(t *testing.T) {
 		switch r.URL.Path {
 		case "/api/v1/pendingauthorimport":
 			_, _ = w.Write([]byte(`[ ` + itemPayload + ` ]`))
+		case "/api/v1/pendingauthorimport/paged":
+			_, _ = w.Write([]byte(`{"page":1,"pageSize":10,"totalRecords":1,"records":[` + itemPayload + `]}`))
 		case "/api/v1/pendingauthorimport/7":
 			_, _ = w.Write([]byte(itemPayload))
 		case "/api/v1/pendingauthorimport/author/exists/hc:777":
@@ -530,7 +554,24 @@ func TestPendingAuthorImportDataSourceOperationsAndRedaction(t *testing.T) {
 		"corr-secret-999",
 	)
 
-	// 2. get
+	// 2. paged
+	req, resp = operationalReadRequest(t, instance, map[string]tftypes.Value{
+		"operation":      tftypes.NewValue(tftypes.String, "paged"),
+		"page":           tftypes.NewValue(tftypes.Number, big.NewFloat(1)),
+		"page_size":      tftypes.NewValue(tftypes.Number, big.NewFloat(10)),
+		"sort_key":       tftypes.NewValue(tftypes.String, "createdAt"),
+		"sort_direction": tftypes.NewValue(tftypes.String, "descending"),
+	})
+	instance.Read(t.Context(), req, resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("unexpected paged diagnostics: %v", resp.Diagnostics)
+	}
+	resp.Diagnostics.Append(resp.State.Get(t.Context(), &state)...)
+	if len(state.Items.Elements()) != 1 || state.TotalRecords.ValueInt64() != 1 {
+		t.Fatalf("unexpected paged state: %+v", state)
+	}
+
+	// 3. get
 	req, resp = operationalReadRequest(t, instance, map[string]tftypes.Value{
 		"operation":  tftypes.NewValue(tftypes.String, "get"),
 		"pending_id": tftypes.NewValue(tftypes.Number, big.NewFloat(7)),
