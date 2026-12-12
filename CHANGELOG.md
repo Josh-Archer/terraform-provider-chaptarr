@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file. See [standa
 ## [0.11.27](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.26...v0.11.27) (2026-12-01)
 
 
+### ⚠ Behavior Changes
+
+* **provider:** TLS verification can no longer be disabled with `insecure_skip_verify = true` alone. You must also set `confirm_insecure_skip_verify = true`; otherwise provider configuration fails with "TLS verification bypass requires confirmation". Configurations that already skip verification must add the confirmation attribute before upgrading ([#149](https://github.com/Josh-Archer/terraform-provider-chaptarr/pull/149)). Verification stays enabled by default.
+
+
 ### Bug Fixes
 
 * harden PostgreSQL bridge credential resolution ([#143](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/143)) ([c7ec57c](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/c7ec57cd2a3be7479351d00a5985a4b3f84c4746))
