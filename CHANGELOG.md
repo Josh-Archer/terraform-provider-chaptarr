@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.11.28](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.27...v0.11.28) (2026-12-12)
+
+
+### Bug Fixes
+
+* reconcile OpenAPI drift for Chaptarr v0.9.1000 ([#151](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/151)) ([8a448d9](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/8a448d97aa49aa5696a9ff05f63a6b66a036831b))
+
 ## [0.11.27](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.26...v0.11.27) (2026-12-01)
 
 
