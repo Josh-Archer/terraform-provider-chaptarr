@@ -147,6 +147,8 @@ var singletonSpecs = []singletonSpec{
 			stringFieldSpec("backup_folder", "backupFolder"),
 			intFieldSpec("backup_interval", "backupInterval"),
 			intFieldSpec("backup_retention", "backupRetention"),
+			boolFieldSpec("backup_include_logs_and_cache", "backupIncludeLogsAndCache"),
+			stringFieldSpec("allowed_hosts", "allowedHosts"),
 			boolFieldSpec("trust_cgnat_ip_addresses", "trustCgnatIpAddresses"),
 			stringFieldSpec("oidc_authority", "oidcAuthority"),
 			stringFieldSpec("oidc_client_id", "oidcClientId"),
@@ -203,6 +205,7 @@ var singletonSpecs = []singletonSpec{
 			boolFieldSpec("copy_using_hardlinks", "copyUsingHardlinks"),
 			boolFieldSpec("import_extra_files", "importExtraFiles"),
 			stringFieldSpec("extra_file_extensions", "extraFileExtensions"),
+			stringFieldSpec("cover_download_scope", "coverDownloadScope"),
 		},
 	},
 	{

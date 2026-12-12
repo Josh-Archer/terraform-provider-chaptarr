@@ -34,6 +34,8 @@ var historyEventTypes = []string{
 	"downloadIgnored",
 	"bookFileConverted",
 	"bookFileConversionFailed",
+	"authorsMerged",
+	"authorSplit",
 }
 
 func configuredDataSourceClient(req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) *client.Client {
@@ -145,9 +147,27 @@ type backupsDataSource struct {
 }
 
 type backupsState struct {
-	ID         types.String `tfsdk:"id"`
-	TotalCount types.Int64  `tfsdk:"total_count"`
-	Backups    types.List   `tfsdk:"backups"`
+	ID            types.String `tfsdk:"id"`
+	IncludeStatus types.Bool   `tfsdk:"include_status"`
+	TotalCount    types.Int64  `tfsdk:"total_count"`
+	Backups       types.List   `tfsdk:"backups"`
+	Status        types.Object `tfsdk:"status"`
+}
+
+type backupStatusModel struct {
+	PendingRestore                  types.Bool   `tfsdk:"pending_restore"`
+	CanCancelRestore                types.Bool   `tfsdk:"can_cancel_restore"`
+	RestoreFailed                   types.Bool   `tfsdk:"restore_failed"`
+	ScheduleDisabled                types.Bool   `tfsdk:"schedule_disabled"`
+	DatabaseBackupUnavailableReason types.String `tfsdk:"database_backup_unavailable_reason"`
+}
+
+type backupStatusAPI struct {
+	PendingRestore                  bool    `json:"pendingRestore"`
+	CanCancelRestore                bool    `json:"canCancelRestore"`
+	RestoreFailed                   bool    `json:"restoreFailed"`
+	ScheduleDisabled                bool    `json:"scheduleDisabled"`
+	DatabaseBackupUnavailableReason *string `json:"databaseBackupUnavailableReason"`
 }
 
 type backupItemModel struct {
@@ -176,8 +196,9 @@ func (d *backupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Read Chaptarr's backup archive inventory without storing server-side backup filesystem paths in Terraform state.",
 		Attributes: map[string]schema.Attribute{
-			"id":          schema.StringAttribute{Computed: true, MarkdownDescription: "Deterministic SHA-256 query identifier."},
-			"total_count": schema.Int64Attribute{Computed: true, MarkdownDescription: "Number of backup archives returned by Chaptarr."},
+			"id":             schema.StringAttribute{Computed: true, MarkdownDescription: "Deterministic SHA-256 query identifier."},
+			"include_status": schema.BoolAttribute{Optional: true, MarkdownDescription: "When true, also reads `GET /api/v1/system/backup/status` and populates `status`."},
+			"total_count":    schema.Int64Attribute{Computed: true, MarkdownDescription: "Number of backup archives returned by Chaptarr."},
 			"backups": schema.ListNestedAttribute{
 				Computed:            true,
 				MarkdownDescription: "Redacted backup archive summaries ordered by numeric ID.",
@@ -191,6 +212,17 @@ func (d *backupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 					},
 				},
 			},
+			"status": schema.SingleNestedAttribute{
+				Computed:            true,
+				MarkdownDescription: "Backup restore and schedule status populated when `include_status = true`, or null otherwise.",
+				Attributes: map[string]schema.Attribute{
+					"pending_restore":                    schema.BoolAttribute{Computed: true},
+					"can_cancel_restore":                 schema.BoolAttribute{Computed: true},
+					"restore_failed":                     schema.BoolAttribute{Computed: true},
+					"schedule_disabled":                  schema.BoolAttribute{Computed: true},
+					"database_backup_unavailable_reason": schema.StringAttribute{Computed: true},
+				},
+			},
 		},
 	}
 }
@@ -199,8 +231,13 @@ func (d *backupsDataSource) Configure(_ context.Context, req datasource.Configur
 	d.client = configuredDataSourceClient(req, resp)
 }
 
-func (d *backupsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
+func (d *backupsDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
 	if !requireDataSourceClient(d.client, resp) {
+		return
+	}
+	var includeStatus types.Bool
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("include_status"), &includeStatus)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
 	const endpoint = "/api/v1/system/backup"
@@ -225,12 +262,50 @@ func (d *backupsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, 
 			Time: types.StringValue(value.Time),
 		})
 	}
+	statusObj := types.ObjectNull(backupStatusAttrTypes())
+	fingerprintInput := endpoint
+	if !includeStatus.IsNull() && !includeStatus.IsUnknown() && includeStatus.ValueBool() {
+		const statusEndpoint = "/api/v1/system/backup/status"
+		statusResp, err := d.client.Do(ctx, http.MethodGet, statusEndpoint, nil)
+		if err != nil {
+			resp.Diagnostics.AddError("Unable to read backup status", err.Error())
+			return
+		}
+		var rawStatus backupStatusAPI
+		if err := json.Unmarshal(statusResp.Body, &rawStatus); err != nil {
+			resp.Diagnostics.AddError("Invalid Chaptarr response", "Chaptarr returned invalid backup status JSON.")
+			return
+		}
+		statusObj, _ = objectState(ctx, backupStatusAttrTypes(), backupStatusModel{
+			PendingRestore:                  types.BoolValue(rawStatus.PendingRestore),
+			CanCancelRestore:                types.BoolValue(rawStatus.CanCancelRestore),
+			RestoreFailed:                   types.BoolValue(rawStatus.RestoreFailed),
+			ScheduleDisabled:                types.BoolValue(rawStatus.ScheduleDisabled),
+			DatabaseBackupUnavailableReason: nullableString(rawStatus.DatabaseBackupUnavailableReason),
+		}, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		fingerprintInput = endpoint + "+" + statusEndpoint
+	}
 	state := backupsState{
-		ID:         types.StringValue(publicFingerprint(endpoint)),
-		TotalCount: types.Int64Value(int64(len(models))),
-		Backups:    listObjectState(ctx, backupItemObjectType(), models, &resp.Diagnostics),
+		ID:            types.StringValue(publicFingerprint(fingerprintInput)),
+		IncludeStatus: includeStatus,
+		TotalCount:    types.Int64Value(int64(len(models))),
+		Backups:       listObjectState(ctx, backupItemObjectType(), models, &resp.Diagnostics),
+		Status:        statusObj,
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+func backupStatusAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"pending_restore":                    types.BoolType,
+		"can_cancel_restore":                 types.BoolType,
+		"restore_failed":                     types.BoolType,
+		"schedule_disabled":                  types.BoolType,
+		"database_backup_unavailable_reason": types.StringType,
+	}
 }
 
 func backupItemObjectType() types.ObjectType {
@@ -1373,9 +1448,19 @@ type pendingAuthorImportState struct {
 	Operation      types.String `tfsdk:"operation"`
 	PendingID      types.Int64  `tfsdk:"pending_id"`
 	ProviderID     types.String `tfsdk:"provider_id"`
+	Page           types.Int64  `tfsdk:"page"`
+	PageSize       types.Int64  `tfsdk:"page_size"`
+	SortKey        types.String `tfsdk:"sort_key"`
+	SortDirection  types.String `tfsdk:"sort_direction"`
+	TotalRecords   types.Int64  `tfsdk:"total_records"`
 	Items          types.List   `tfsdk:"items"`
 	Existence      types.Object `tfsdk:"existence"`
 	ProfileOptions types.Object `tfsdk:"profile_options"`
+}
+
+type pendingAuthorImportPageAPI struct {
+	TotalRecords int64                        `json:"totalRecords"`
+	Records      []pendingAuthorImportItemAPI `json:"records"`
 }
 
 type pendingAuthorImportItemModel struct {
@@ -1545,11 +1630,16 @@ func (d *pendingAuthorImportDataSource) Schema(_ context.Context, _ datasource.S
 			"operation": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
-				MarkdownDescription: "Query operation: `list` (default), `get`, `exists`, or `profile_options`.",
-				Validators:          []validator.String{stringvalidator.OneOf("list", "get", "exists", "profile_options")},
+				MarkdownDescription: "Query operation: `list` (default), `paged`, `get`, `exists`, or `profile_options`.",
+				Validators:          []validator.String{stringvalidator.OneOf("list", "paged", "get", "exists", "profile_options")},
 			},
-			"pending_id":  schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Pending author import ID required when `operation = \"get\"`."},
-			"provider_id": schema.StringAttribute{Optional: true, MarkdownDescription: "Upstream provider author ID required when `operation = \"exists\"`."},
+			"pending_id":     schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Pending author import ID required when `operation = \"get\"`."},
+			"provider_id":    schema.StringAttribute{Optional: true, MarkdownDescription: "Upstream provider author ID required when `operation = \"exists\"`."},
+			"page":           schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "1-based page number when `operation = \"paged\"`."},
+			"page_size":      schema.Int64Attribute{Optional: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, MarkdownDescription: "Page size when `operation = \"paged\"`."},
+			"sort_key":       schema.StringAttribute{Optional: true, MarkdownDescription: "Sort key when `operation = \"paged\"`."},
+			"sort_direction": schema.StringAttribute{Optional: true, Validators: []validator.String{stringvalidator.OneOf("default", "ascending", "descending")}, MarkdownDescription: "Sort direction when `operation = \"paged\"`."},
+			"total_records":  schema.Int64Attribute{Computed: true, MarkdownDescription: "Total pending author import records populated for `paged`, `list`, and `get` operations."},
 			"items": schema.ListNestedAttribute{
 				Computed:            true,
 				MarkdownDescription: "Redacted pending author import items populated for `list` and `get` operations.",
@@ -1630,6 +1720,10 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("operation"), &state.Operation)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("pending_id"), &state.PendingID)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("provider_id"), &state.ProviderID)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("page"), &state.Page)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("page_size"), &state.PageSize)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("sort_key"), &state.SortKey)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, pathFor("sort_direction"), &state.SortDirection)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -1638,8 +1732,8 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 	if !state.Operation.IsNull() && !state.Operation.IsUnknown() && strings.TrimSpace(state.Operation.ValueString()) != "" {
 		operation = strings.TrimSpace(state.Operation.ValueString())
 	}
-	if operation != "list" && operation != "get" && operation != "exists" && operation != "profile_options" {
-		resp.Diagnostics.AddAttributeError(pathFor("operation"), "Invalid pending_author_import operation", "`operation` must be `list`, `get`, `exists`, or `profile_options`.")
+	if operation != "list" && operation != "paged" && operation != "get" && operation != "exists" && operation != "profile_options" {
+		resp.Diagnostics.AddAttributeError(pathFor("operation"), "Invalid pending_author_import operation", "`operation` must be `list`, `paged`, `get`, `exists`, or `profile_options`.")
 		return
 	}
 	state.Operation = types.StringValue(operation)
@@ -1649,9 +1743,34 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 	case "list":
 		rejectIfSetInt64(state.PendingID, "pending_id", "list", &resp.Diagnostics)
 		rejectIfSetString(state.ProviderID, "provider_id", "list", &resp.Diagnostics)
+		rejectIfSetInt64(state.Page, "page", "list", &resp.Diagnostics)
+		rejectIfSetInt64(state.PageSize, "page_size", "list", &resp.Diagnostics)
+		rejectIfSetString(state.SortKey, "sort_key", "list", &resp.Diagnostics)
+		rejectIfSetString(state.SortDirection, "sort_direction", "list", &resp.Diagnostics)
 		endpoint = "/api/v1/pendingauthorimport"
+	case "paged":
+		rejectIfSetInt64(state.PendingID, "pending_id", "paged", &resp.Diagnostics)
+		rejectIfSetString(state.ProviderID, "provider_id", "paged", &resp.Diagnostics)
+		values := url.Values{}
+		if !state.Page.IsNull() && !state.Page.IsUnknown() {
+			values.Set("page", strconv.FormatInt(state.Page.ValueInt64(), 10))
+		}
+		if !state.PageSize.IsNull() && !state.PageSize.IsUnknown() {
+			values.Set("pageSize", strconv.FormatInt(state.PageSize.ValueInt64(), 10))
+		}
+		if !state.SortKey.IsNull() && !state.SortKey.IsUnknown() && strings.TrimSpace(state.SortKey.ValueString()) != "" {
+			values.Set("sortKey", strings.TrimSpace(state.SortKey.ValueString()))
+		}
+		if !state.SortDirection.IsNull() && !state.SortDirection.IsUnknown() && strings.TrimSpace(state.SortDirection.ValueString()) != "" {
+			values.Set("sortDirection", strings.TrimSpace(state.SortDirection.ValueString()))
+		}
+		endpoint = operationalQueryPath("/api/v1/pendingauthorimport/paged", values)
 	case "get":
 		rejectIfSetString(state.ProviderID, "provider_id", "get", &resp.Diagnostics)
+		rejectIfSetInt64(state.Page, "page", "get", &resp.Diagnostics)
+		rejectIfSetInt64(state.PageSize, "page_size", "get", &resp.Diagnostics)
+		rejectIfSetString(state.SortKey, "sort_key", "get", &resp.Diagnostics)
+		rejectIfSetString(state.SortDirection, "sort_direction", "get", &resp.Diagnostics)
 		if state.PendingID.IsNull() || state.PendingID.IsUnknown() || state.PendingID.ValueInt64() < 1 {
 			resp.Diagnostics.AddAttributeError(pathFor("pending_id"), "Required pending_id", "`pending_id` must be at least 1 when `operation = \"get\"`.")
 		} else {
@@ -1659,6 +1778,10 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 		}
 	case "exists":
 		rejectIfSetInt64(state.PendingID, "pending_id", "exists", &resp.Diagnostics)
+		rejectIfSetInt64(state.Page, "page", "exists", &resp.Diagnostics)
+		rejectIfSetInt64(state.PageSize, "page_size", "exists", &resp.Diagnostics)
+		rejectIfSetString(state.SortKey, "sort_key", "exists", &resp.Diagnostics)
+		rejectIfSetString(state.SortDirection, "sort_direction", "exists", &resp.Diagnostics)
 		if state.ProviderID.IsNull() || state.ProviderID.IsUnknown() || strings.TrimSpace(state.ProviderID.ValueString()) == "" {
 			resp.Diagnostics.AddAttributeError(pathFor("provider_id"), "Required provider_id", "`provider_id` must be non-empty when `operation = \"exists\"`.")
 		} else {
@@ -1673,6 +1796,10 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 	case "profile_options":
 		rejectIfSetInt64(state.PendingID, "pending_id", "profile_options", &resp.Diagnostics)
 		rejectIfSetString(state.ProviderID, "provider_id", "profile_options", &resp.Diagnostics)
+		rejectIfSetInt64(state.Page, "page", "profile_options", &resp.Diagnostics)
+		rejectIfSetInt64(state.PageSize, "page_size", "profile_options", &resp.Diagnostics)
+		rejectIfSetString(state.SortKey, "sort_key", "profile_options", &resp.Diagnostics)
+		rejectIfSetString(state.SortDirection, "sort_direction", "profile_options", &resp.Diagnostics)
 		endpoint = "/api/v1/pendingauthorimport/profiles/options"
 	}
 	if resp.Diagnostics.HasError() {
@@ -1686,6 +1813,7 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 	}
 
 	itemModels := []pendingAuthorImportItemModel{}
+	totalRecords := types.Int64Null()
 	existenceObj := types.ObjectNull(pendingAuthorExistenceAttrTypes())
 	profileOptionsObj := types.ObjectNull(pendingProfileOptionsAttrTypes())
 
@@ -1701,6 +1829,18 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 		for _, item := range rawItems {
 			itemModels = append(itemModels, buildPendingAuthorImportItemModel(ctx, item, &resp.Diagnostics))
 		}
+		totalRecords = types.Int64Value(int64(len(itemModels)))
+	case "paged":
+		var page pendingAuthorImportPageAPI
+		if err := json.Unmarshal(response.Body, &page); err != nil {
+			resp.Diagnostics.AddError("Invalid Chaptarr response", "Chaptarr returned invalid paged pending author import JSON.")
+			return
+		}
+		itemModels = make([]pendingAuthorImportItemModel, 0, len(page.Records))
+		for _, item := range page.Records {
+			itemModels = append(itemModels, buildPendingAuthorImportItemModel(ctx, item, &resp.Diagnostics))
+		}
+		totalRecords = types.Int64Value(page.TotalRecords)
 	case "get":
 		var one pendingAuthorImportItemAPI
 		if err := json.Unmarshal(response.Body, &one); err != nil {
@@ -1708,6 +1848,7 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 			return
 		}
 		itemModels = []pendingAuthorImportItemModel{buildPendingAuthorImportItemModel(ctx, one, &resp.Diagnostics)}
+		totalRecords = types.Int64Value(1)
 	case "exists":
 		var raw pendingAuthorExistenceAPI
 		if err := json.Unmarshal(response.Body, &raw); err != nil {
@@ -1745,6 +1886,7 @@ func (d *pendingAuthorImportDataSource) Read(ctx context.Context, req datasource
 	}
 
 	state.ID = types.StringValue(publicFingerprint(endpoint))
+	state.TotalRecords = totalRecords
 	state.Items = listObjectState(ctx, pendingAuthorImportItemObjectType(), itemModels, &resp.Diagnostics)
 	state.Existence = existenceObj
 	state.ProfileOptions = profileOptionsObj

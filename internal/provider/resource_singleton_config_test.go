@@ -118,6 +118,7 @@ func TestSingletonConfigMediaManagementWritesAudiobookAndEbookValues(t *testing.
 		"default_audiobook_root_folder_path": "/library/audiobooks",
 		"default_ebook_root_folder_path":     "/library/ebooks",
 		"copy_using_hardlinks":               true,
+		"cover_download_scope":               "libraryBooks",
 	})
 	response := &frameworkresource.UpdateResponse{State: emptyState(resourceSchema)}
 	resourceUnderTest.Update(context.Background(), frameworkresource.UpdateRequest{Plan: plan}, response)
@@ -130,6 +131,51 @@ func TestSingletonConfigMediaManagementWritesAudiobookAndEbookValues(t *testing.
 	assertJSONValue(t, written, "defaultAudiobookRootFolderPath", "/library/audiobooks")
 	assertJSONValue(t, written, "defaultEbookRootFolderPath", "/library/ebooks")
 	assertJSONValue(t, written, "copyUsingHardlinks", true)
+	assertJSONValue(t, written, "coverDownloadScope", "libraryBooks")
+}
+
+func TestSingletonConfigHostWritesAllowedHostsAndBackupIncludeLogs(t *testing.T) {
+	t.Parallel()
+
+	current := map[string]any{
+		"id":                        1,
+		"bindAddress":               "*",
+		"port":                      8789,
+		"allowedHosts":              "*",
+		"backupIncludeLogsAndCache": false,
+	}
+	var written map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case req.Method == http.MethodGet && (req.URL.Path == "/api/v1/config/host" || req.URL.Path == "/api/v1/config/host/1"):
+			_ = json.NewEncoder(w).Encode(current)
+		case req.Method == http.MethodPut && req.URL.Path == "/api/v1/config/host/1":
+			if err := json.NewDecoder(req.Body).Decode(&written); err != nil {
+				t.Fatalf("decode request: %v", err)
+			}
+			current = written
+			_ = json.NewEncoder(w).Encode(current)
+		default:
+			http.NotFound(w, req)
+		}
+	}))
+	defer server.Close()
+
+	definition := singletonDefinition(t, "host_config")
+	resourceUnderTest := &singletonConfigResource{client: testAPIClient(t, server.URL), definition: definition}
+	plan, resourceSchema := singletonPlan(t, resourceUnderTest, map[string]any{
+		"allowed_hosts":                 "chaptarr.example.test",
+		"backup_include_logs_and_cache": true,
+	})
+	response := &frameworkresource.UpdateResponse{State: emptyState(resourceSchema)}
+	resourceUnderTest.Update(context.Background(), frameworkresource.UpdateRequest{Plan: plan}, response)
+	if response.Diagnostics.HasError() {
+		t.Fatalf("update diagnostics: %v", response.Diagnostics)
+	}
+
+	assertJSONValue(t, written, "allowedHosts", "chaptarr.example.test")
+	assertJSONValue(t, written, "backupIncludeLogsAndCache", true)
 }
 
 func TestSingletonConfigReadUsesStableIDEndpoint(t *testing.T) {

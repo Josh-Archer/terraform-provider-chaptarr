@@ -2,16 +2,16 @@
   "version": 1,
   "source": {
     "repository": "Chaptarr/chaptarr",
-    "tag": "v0.9.965",
-    "commit": "e67374f4b3fed01bbf08f18672add944062fcb49",
-    "blob_sha": "50f2407f8c99cfb9d74e71fa00785207aa17791f",
-    "sha256": "1444bc8e56f39a741070b4434a63dea7a18b9ef7e6f0f2fb105a2882a2a352d6",
+    "tag": "v0.9.1000",
+    "commit": "04c1ed1fba2ba08b72ea5e80f85578eaa076ffe3",
+    "blob_sha": "cf310ccbb3a706c35c738db3df7672a266ca111a",
+    "sha256": "56cba94bc5a02fb46be5ae2b3994c772a349ccda022c1f5b96d5f0e419d7f056",
     "openapi_version": "3.0.4",
-    "path_count": 235,
-    "operation_count": 316,
-    "tag_count": 87,
-    "schema_count": 229,
-    "global_contract_fingerprint": "baaa9cfd2ae58b9ab59dba250d71496fd16238f2cc08e2d05cb14d740b29da77",
+    "path_count": 243,
+    "operation_count": 325,
+    "tag_count": 88,
+    "schema_count": 250,
+    "global_contract_fingerprint": "3ac61169ca9c5def9d5d0a55293ad773b659a2aca4b6ca17e82d3a9b78e878aa",
     "drift_url": "https://api.github.com/repos/Chaptarr/chaptarr/releases/latest"
   },
   "operations": [
@@ -22,7 +22,7 @@
       "tags": [
         "AuthorEditor"
       ],
-      "contract_fingerprint": "2c5a38ed65344b4e59c453233bceb32969f9fe570587aa83d9fac1f65fe38b87",
+      "contract_fingerprint": "f2d0b9f595fc31bf0dd2885a41bfb474a9596957bfaed978b26f64483136f9e8",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_author",
@@ -35,7 +35,7 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "3a54040c9d65dc724a8f548116f2cc93a9bd39e515266d15f8b43cb6349f338f",
+      "contract_fingerprint": "00432e71a85ba14f5704be9e7efb9aab5babd651c6dc7f52733bd28c3d3d10fa",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_author",
@@ -48,7 +48,7 @@
       "tags": [
         "Blocklist"
       ],
-      "contract_fingerprint": "0cb87cd7f5292f8226d2b8f13cc5fce69bbe12ed699298ceaed9ba06cc474b8d",
+      "contract_fingerprint": "ce28488f065d0c4851681c83576c1bd72b073335ac19b9a72f1276b5f3973cf0",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -74,7 +74,7 @@
       "tags": [
         "BookEditor"
       ],
-      "contract_fingerprint": "e75a4429aac13474392d218e4cbbc2b2d22d93335597abd8dab47ea5398d41d4",
+      "contract_fingerprint": "b5e5b0257d3daec4b2aa138f7ab49b87793b3687898f30c4df6ed279d78f6e2e",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -87,7 +87,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "a373fdd26a30278fd8bb314ecec214d14c4f21ad2f7e8001224013b70b9da868",
+      "contract_fingerprint": "6c004ad4b3634a51be0cc1b7dd5a264bbe0235634c90c4b579003a856c23b26a",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_book",
@@ -100,7 +100,7 @@
       "tags": [
         "BookFile"
       ],
-      "contract_fingerprint": "46084991c5581a5292a3e47c564076cd291fcd29c72755a3491da7a03b6ff178",
+      "contract_fingerprint": "9bb50cc886525a8631040ebd982fcd6c6b7ee7b8ec2297f5ca938d548f83d37f",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#9",
@@ -191,7 +191,7 @@
       "tags": [
         "DownloadClient"
       ],
-      "contract_fingerprint": "3147f68ac1e843766df6547eff025198567bc4bd5c15dcf187af39950f6b94ab",
+      "contract_fingerprint": "1e4816cbb39a2e29c3959a106f8693b20ede50317796b7b4a3453b3622e199ab",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_download_client",
@@ -217,7 +217,7 @@
       "tags": [
         "Ignored"
       ],
-      "contract_fingerprint": "2baf51ea997973f007981d56c6f7f13ec146af527848e4c47295d53754c34e83",
+      "contract_fingerprint": "a989c200afac6d4bfe1df4e293537cfc753746d281ef3f6cc524edb4b683cd9b",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -243,7 +243,7 @@
       "tags": [
         "ImportList"
       ],
-      "contract_fingerprint": "a18cfd369a6d394f42cf6ca9bbc0f4c2f1b41414da975bdd8c8e17f17d5e503b",
+      "contract_fingerprint": "5312c4bee10ef79f57960554d20933e926e9c4d5fed372231206987ee14b8014",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_import_list",
@@ -269,7 +269,7 @@
       "tags": [
         "ImportListExclusion"
       ],
-      "contract_fingerprint": "26100c13808968eb184642eecc3ba6814310237606c7d039438f6da74c1bf2a2",
+      "contract_fingerprint": "88bb2c58f23828fc61d46ad0471a39d08a5a9a9cf9aa46ccca0d7f6a1ad587e0",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_import_list_exclusion",
@@ -295,7 +295,7 @@
       "tags": [
         "Indexer"
       ],
-      "contract_fingerprint": "12a7d3d9b8052bab642307a6daedd5f4e698bfdac3e4a3c2a20d9d5f0fed7644",
+      "contract_fingerprint": "68a7eabce4b205b606dbe9d6287da9bcc1158d44ef1449083a8c702e6a67d659",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_indexer",
@@ -347,7 +347,7 @@
       "tags": [
         "Notification"
       ],
-      "contract_fingerprint": "66ace462567ee5feffb15d2e4aafa6bea29c327fe72f06954a7c1e02f5451e6d",
+      "contract_fingerprint": "a3bfb81fb2e3b295d93e07b7fbb4f030db8b11dbb5fd9dd7c7cde2cc1f7ae08a",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_notification",
@@ -373,7 +373,7 @@
       "tags": [
         "PendingAuthorImport"
       ],
-      "contract_fingerprint": "cea2a78e83fafae683f3e0cb2aae05ba45fcc61d80013458dd9a43300b17965f",
+      "contract_fingerprint": "5496bc4afd0b5e5dd7515a052a67628355ae30520bba739a23c0fba50fb30314",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -399,7 +399,7 @@
       "tags": [
         "Queue"
       ],
-      "contract_fingerprint": "976db35a6fcb70edcaa52bb5d47584f49471a858080d4e4d7c505337d356156c",
+      "contract_fingerprint": "11bb25666d87df15653743d52e473fbaaf49099636bb1236e59a366a576d0fba",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -417,6 +417,19 @@
       "status": "excluded",
       "tracking_issue": "#11",
       "rationale": "Queue cancellation/removal is destructive operational behavior and requires explicit tooling."
+    },
+    {
+      "key": "DELETE /api/v1/release",
+      "method": "DELETE",
+      "path": "/api/v1/release",
+      "tags": [
+        "Release"
+      ],
+      "contract_fingerprint": "b1626c25c4506a92a31eca27608fde6c501b48a0a8508eb903933022ebd8e5f9",
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Stopping an active release search is an imperative operational action and must never run during plan or refresh."
     },
     {
       "key": "DELETE /api/v1/releaseprofile/{id}",
@@ -482,6 +495,32 @@
       "status": "implemented",
       "target": "chaptarr_proxy",
       "tracking_issue": "#7"
+    },
+    {
+      "key": "DELETE /api/v1/system/backup/restore",
+      "method": "DELETE",
+      "path": "/api/v1/system/backup/restore",
+      "tags": [
+        "Backup"
+      ],
+      "contract_fingerprint": "4553b4bea7c19e88915c2eb3941044289985ba0e27a354aedf16384c961dd386",
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Backup deletion or restoration is imperative maintenance and must never run during plan or refresh."
+    },
+    {
+      "key": "DELETE /api/v1/system/backup/restore/failed",
+      "method": "DELETE",
+      "path": "/api/v1/system/backup/restore/failed",
+      "tags": [
+        "Backup"
+      ],
+      "contract_fingerprint": "4553b4bea7c19e88915c2eb3941044289985ba0e27a354aedf16384c961dd386",
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Backup deletion or restoration is imperative maintenance and must never run during plan or refresh."
     },
     {
       "key": "DELETE /api/v1/system/backup/{id}",
@@ -606,7 +645,7 @@
       "tags": [
         "Blocklist"
       ],
-      "contract_fingerprint": "d67f92dee71c4e39adeef80a204d6c61695cca961d16a02701de1a62a8d74f21",
+      "contract_fingerprint": "d8da0c654958a2ab2b18924d1f9df0bed35a31d2851e173d031387c6b378a322",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_blocklist",
@@ -632,7 +671,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "e61f46a83461380d9ea738f4e4fe2897ec4f09634e39afa22c8ee18d89e7184d",
+      "contract_fingerprint": "29dc73c3dd8d58b871eb01a79fbe00bd7d7e979554dcad19a1435ada58c6e5ba",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -645,7 +684,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "a10ae089f148ceefecb5cb2eb0385c1767dbcce621b57a5b484f18c4f553835d",
+      "contract_fingerprint": "16f7d2d83e00499b00481164459fcd259f8eeda225601289eb675953b4c606ac",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -658,7 +697,7 @@
       "tags": [
         "BookLookup"
       ],
-      "contract_fingerprint": "68b96c3a14404b326b238a0b7e5e0c59ff2011aa40e5329ef7535d7888476ef9",
+      "contract_fingerprint": "124cbb6a896bb517ba34cbec5c34dc80ad81337f086b06f4f02f9b74c2110c2a",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_book_lookup",
@@ -671,7 +710,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "b29855f4b873c0282207e5490f86c536c3e3232ac1f5f5255d8960a72e87f908",
+      "contract_fingerprint": "fdb1dcba9f2c21032fd59e81c202a2b512f2841fa9d302071a8816f21d558c7e",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -962,6 +1001,18 @@
       "status": "implemented",
       "target": "chaptarr_media_management_config",
       "tracking_issue": "#2"
+    },
+    {
+      "key": "GET /api/v1/config/mediamanagement/covercleanup",
+      "method": "GET",
+      "path": "/api/v1/config/mediamanagement/covercleanup",
+      "tags": [
+        "MediaManagementConfig"
+      ],
+      "contract_fingerprint": "2c4ed0b39678abc2f7596c27a3f0e27a7efdb5e090724e4e425e31f42760db6d",
+      "classification": "out-of-scope",
+      "status": "excluded",
+      "rationale": "Orphaned cover cleanup size estimates are interactive UI maintenance previews, not declarative Terraform state."
     },
     {
       "key": "GET /api/v1/config/mediamanagement/{id}",
@@ -1282,7 +1333,7 @@
       "tags": [
         "History"
       ],
-      "contract_fingerprint": "03a7fc4c03cdf17b1c33523bd8ea783843d1bf997b15def75dc119da5d4f1633",
+      "contract_fingerprint": "4290413806c5fbb1e15335fb6ce2334bff71b21f2633df2edba983eb55a4f312",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_history",
@@ -1295,7 +1346,7 @@
       "tags": [
         "History"
       ],
-      "contract_fingerprint": "731950500f6e904c323f0a91249aabe03ceb8884fc032c4cbaec816d0326dd29",
+      "contract_fingerprint": "0cd681543b624f7abc227f3d7ce3d8665f11fde5ecf2c33b4405500ac5c5ee40",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_history",
@@ -1308,7 +1359,7 @@
       "tags": [
         "History"
       ],
-      "contract_fingerprint": "d1d23b56e54750a13cb67bdc9cd39127eda9835ebc4b25d21c0c326feeb1afd4",
+      "contract_fingerprint": "c8e81c6e2509200ad6ed35bc6fcb207bb15b9a92fae218da60ba1132b49626d2",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_history",
@@ -1321,7 +1372,7 @@
       "tags": [
         "Ignored"
       ],
-      "contract_fingerprint": "9a40fa1f3e908a77c5e648095b4305169f39971668635321a70838ede092746e",
+      "contract_fingerprint": "62d58d57f11e5dfc9f5452d1df6890f10856f04f3a9daf471df74b9ffcf825ca",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_ignored",
@@ -1503,7 +1554,7 @@
       "tags": [
         "Log"
       ],
-      "contract_fingerprint": "d2858b445744f8bbf57cfaf8040c3ff4fbe86fa5c1aefdb5f5a8030a604b2af2",
+      "contract_fingerprint": "614f21149d347816b579ab19f6efb8fb436c3e5a6c14f68c92ab60ac73a77b72",
       "classification": "out-of-scope",
       "status": "excluded",
       "rationale": "Raw application logs are operational data and may contain sensitive values; use observability tooling."
@@ -1791,6 +1842,19 @@
       "tracking_issue": "#11"
     },
     {
+      "key": "GET /api/v1/pendingauthorimport/paged",
+      "method": "GET",
+      "path": "/api/v1/pendingauthorimport/paged",
+      "tags": [
+        "PendingAuthorImport"
+      ],
+      "contract_fingerprint": "9a87d2b4802229bef96174bd7f2a5ba9dd4eb9e5044a203a4b0978a2160ae0bc",
+      "classification": "data-source",
+      "status": "implemented",
+      "target": "chaptarr_pending_author_import",
+      "tracking_issue": "#11"
+    },
+    {
       "key": "GET /api/v1/pendingauthorimport/profiles/options",
       "method": "GET",
       "path": "/api/v1/pendingauthorimport/profiles/options",
@@ -1888,7 +1952,7 @@
       "tags": [
         "Queue"
       ],
-      "contract_fingerprint": "3f6e25d27786388a948e467b9a1cd8e81abf5512fc5bdf1d04fadee138eeaf26",
+      "contract_fingerprint": "ab0b8ac55fbafbd1fdf24a4dd8f6ea9805ab410892d07c977ef6cb3a1edccf52",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_queue",
@@ -1927,7 +1991,7 @@
       "tags": [
         "Release"
       ],
-      "contract_fingerprint": "a45ef8624d3e1b50b90ad71b82dc169533cd6e6e009095ccf7362ef406503b8b",
+      "contract_fingerprint": "a91fdfeb6e13601905fdd8f0910321b6d799190ed04b7200f69564990829df6f",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#5",
@@ -2181,6 +2245,19 @@
       "tracking_issue": "#11"
     },
     {
+      "key": "GET /api/v1/system/backup/status",
+      "method": "GET",
+      "path": "/api/v1/system/backup/status",
+      "tags": [
+        "Backup"
+      ],
+      "contract_fingerprint": "d636d4516b06b9a684232aab445ea5c7b7d00483f49f441c3dac780092a44021",
+      "classification": "data-source",
+      "status": "implemented",
+      "target": "chaptarr_backups",
+      "tracking_issue": "#11"
+    },
+    {
       "key": "GET /api/v1/system/proxy/debug",
       "method": "GET",
       "path": "/api/v1/system/proxy/debug",
@@ -2368,7 +2445,7 @@
       "tags": [
         "Cutoff"
       ],
-      "contract_fingerprint": "1e64d2e53e722940362ab9e7d225f369f2091096c1b0a1f84e0970a334155418",
+      "contract_fingerprint": "f5f16f58035a8fde4f8fdba940ae58efb010beaf6340fa19de749bc4d709f9b6",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_cutoff_wanted",
@@ -2394,7 +2471,7 @@
       "tags": [
         "Missing"
       ],
-      "contract_fingerprint": "336bce2da2505d916cc95b6199dc8f49ef23dc0b0877a65424d474c934330b61",
+      "contract_fingerprint": "c1d9c6f497cc2218b5dba08f04299bb8dcf2b17ed4ffc36c87b132e8700a8fd4",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_missing",
@@ -2556,11 +2633,23 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "0bb334f913322b0be0c6bc33426b42cf6065aedb937d72312f3c55559d391e14",
+      "contract_fingerprint": "60e8bd21542f8bdeb32c1242e46aaef422f4321b9175f37b0e840d4d88fef345",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_author",
       "tracking_issue": "#8"
+    },
+    {
+      "key": "POST /api/v1/author/deletepreview",
+      "method": "POST",
+      "path": "/api/v1/author/deletepreview",
+      "tags": [
+        "AuthorDeletePreview"
+      ],
+      "contract_fingerprint": "5f930cd71e35a524c60a994a2b1218a80b8c7d3e3f1475bf1d41bd4f4b82369d",
+      "classification": "out-of-scope",
+      "status": "excluded",
+      "rationale": "Interactive author-deletion impact previews belong to the Chaptarr UI, not declarative Terraform state."
     },
     {
       "key": "POST /api/v1/author/import",
@@ -2569,7 +2658,7 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "7fb1d3f333bad18f10887d6691b4aea033b62ad4c05096c03c91d7d609cfadb7",
+      "contract_fingerprint": "96b87327f7cc2aa7f7095d5cf95a36c4bcc56105d44d79fe7b13b2d6a172b589",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_author",
@@ -2595,7 +2684,7 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "daa0a92d62c2320b98ff146cdd601175d9f58a1239dfe35efbe3978057e2a130",
+      "contract_fingerprint": "b7f6eaf93fe9c4c97639aca7a6acac1c2beb30be29440dc3f90af9ac010c364a",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2608,7 +2697,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "2a74e6a33b6592b23872755ace49345211f219eceda9251b21bee727e1e36351",
+      "contract_fingerprint": "7cfb92c71479832fb12910298c35991657288a6ec215657164b8e3cf500b6d94",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_book",
@@ -2621,7 +2710,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "2ca11fadc715a0bd69d11a6530f7515c9b679c27eb5bd830727d2d240e4ead87",
+      "contract_fingerprint": "c2152bed27fbf89eabbd9609e82522d83c4fc22d9d3478fe59b25b359c95c6f5",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -2647,11 +2736,23 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "b815432aac3d7303640953b8059d11cc52e83f376e2fa7b14d24be662b6d9efc",
+      "contract_fingerprint": "4cb2eb6c3cd387eac0548cfefc52d259643046cf3143bc5f32b24bfab033c525",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
       "tracking_issue": "#9"
+    },
+    {
+      "key": "POST /api/v1/bookfile/deletepreview",
+      "method": "POST",
+      "path": "/api/v1/bookfile/deletepreview",
+      "tags": [
+        "BookFile"
+      ],
+      "contract_fingerprint": "f178f1a5ca68c0ac287efc47375efd6d7e5a0bda8d49684db492f8cc8fed9d32",
+      "classification": "out-of-scope",
+      "status": "excluded",
+      "rationale": "Interactive book-file deletion impact previews belong to the Chaptarr UI, not declarative Terraform state."
     },
     {
       "key": "POST /api/v1/bookshelf",
@@ -2660,7 +2761,7 @@
       "tags": [
         "Bookshelf"
       ],
-      "contract_fingerprint": "4a8cda3519179f99903bc652ff405939fb1cebbcb89b7b1e3798ece0e00dab04",
+      "contract_fingerprint": "09e9396b527a12e7933090acc16bc1f7f4983d219282c20719afb10bf406005f",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2673,7 +2774,7 @@
       "tags": [
         "Command"
       ],
-      "contract_fingerprint": "21eaadc27c2e61836042df65749672675ffd237e4851416734e6d2d7d8701ac7",
+      "contract_fingerprint": "9d1b38db7b8a7baf61082e27486b00717bc3f72a64623335c659e60b29f439e6",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2751,7 +2852,7 @@
       "tags": [
         "DevelopmentConfig"
       ],
-      "contract_fingerprint": "95da993ead397cd6c2c7a0fa2bf5112556b95d080d40e0af4bc3ea64b719eaf5",
+      "contract_fingerprint": "ec52d37cdf568e788eccd1275334612a69054c6ca141a89752ad8c7d37230e5a",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2764,7 +2865,7 @@
       "tags": [
         "HardcoverConfig"
       ],
-      "contract_fingerprint": "26e1742e4d0dfa89d66c30d1c9f2b6d3710188a6ec3900be8d6cb84370cbc55e",
+      "contract_fingerprint": "35b59ea104b3e14ee8f24f24eb772b7c9038c241205d7d1efd19cfdef5260cb7",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_hardcover_config",
@@ -2777,7 +2878,7 @@
       "tags": [
         "HostConfig"
       ],
-      "contract_fingerprint": "3aa3c1bd77a79443b11ce06bd2fec72ad0f90631c437f717858fac9476310d7a",
+      "contract_fingerprint": "661d720c0d5e0b737c8914da558c83235b1c78de9fe759df1d365206c1bba44a",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2790,7 +2891,7 @@
       "tags": [
         "NamingPattern"
       ],
-      "contract_fingerprint": "c69c5869199b124fe703e8ff4cd19debb187ee2ee4335f1bf7e6c69c1f38e379",
+      "contract_fingerprint": "bc26f9213fbda50f62fb7f4c854fecddfcc46a113019c2b075b3920ca274566b",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_naming_pattern",
@@ -2803,7 +2904,7 @@
       "tags": [
         "NamingPattern"
       ],
-      "contract_fingerprint": "70cac901aa621c94c3baab187be0a33a2b483f3ca6a3d82b2b983e26a595461b",
+      "contract_fingerprint": "1fff5a4114e8b6bcf1463ba2b5b7d86a21cff35b7af9a6868bd6e473989a89d9",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_naming_pattern",
@@ -2816,7 +2917,7 @@
       "tags": [
         "NamingPattern"
       ],
-      "contract_fingerprint": "c19dca16bbc8a98ee33e4b36715c3d39663ead2272163c59e12b52e8efe9f676",
+      "contract_fingerprint": "141152692133be4f1f258c3f11398040e638ddbe9bb939f4bce3fa1922b9ad3f",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_naming_pattern",
@@ -2829,7 +2930,7 @@
       "tags": [
         "NamingPattern"
       ],
-      "contract_fingerprint": "4f9b2ee9f12c4573913f986570efe2787b2253082a812825367c910ce6930e2c",
+      "contract_fingerprint": "31e979a0a017c958f63a66416c0cef90c7e6d67ef422085444a633ac8b003362",
       "classification": "data-source",
       "status": "implemented",
       "target": "chaptarr_naming_pattern",
@@ -2842,7 +2943,7 @@
       "tags": [
         "CustomFilter"
       ],
-      "contract_fingerprint": "b4fcbe41983b0f01147c3d1b1353a09d4cf18881ba6f602f9994c83542307b48",
+      "contract_fingerprint": "20942699560bdd69d12d07dca7d16df91addc065ee2ff91f6caf24e871c9cfa3",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_custom_filter",
@@ -2855,7 +2956,7 @@
       "tags": [
         "CustomFormat"
       ],
-      "contract_fingerprint": "cad913ae2d2e575873f4eb120bcbe37af56a99ba3a15dfc15dd2fd317ecdde94",
+      "contract_fingerprint": "8a79aeb285cdefe1bd55dcfac074a7ec3c454f560eeb8c1e5e932eb0a6ff38dc",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_custom_format",
@@ -2868,7 +2969,7 @@
       "tags": [
         "DelayProfile"
       ],
-      "contract_fingerprint": "446742170d7b9273d8f610d13c030cae2f52e166da2b5849583e6db00c20d65a",
+      "contract_fingerprint": "d5f642c17fdd2f5cccd20c4b94e01a47504cd983ab731b00496a265fd0e7b8d7",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_delay_profile",
@@ -2881,7 +2982,7 @@
       "tags": [
         "DownloadClient"
       ],
-      "contract_fingerprint": "82ae11afcfa1de408602f03977393b9b3e4ca7518bd4b86c41ce83fe8d4e29c3",
+      "contract_fingerprint": "8b7072abe2fed525d1cf631242f716ad148a10e78928b8306bb949670d1d2e02",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_download_client",
@@ -2894,7 +2995,7 @@
       "tags": [
         "DownloadClient"
       ],
-      "contract_fingerprint": "0b91e84b29e605d25fb063d048a48c028b7b08f7ca86747e17d2cea8c17cd383",
+      "contract_fingerprint": "205b69925ae4902743b2db460076f6696c37de919a9ed81ca0b5e624bbe1c4bb",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2907,7 +3008,7 @@
       "tags": [
         "DownloadClient"
       ],
-      "contract_fingerprint": "65a3160945a91b91f19ba4c61e668534163cc04bc7e6444abb1dc2657ea1e688",
+      "contract_fingerprint": "e75403da438d03d9d4a40ee20c37c2d5968eef4f74ef06c29c4282918f426263",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2946,7 +3047,7 @@
       "tags": [
         "ImportList"
       ],
-      "contract_fingerprint": "782ff6fb78f406dda29fb82484085ec88d16a5526f5efaf411ef123cc021f65a",
+      "contract_fingerprint": "5c029c991b429b518ddfa9a60ea3c7b37e629c1e8f0514b5416c2e2445e347de",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_import_list",
@@ -2959,7 +3060,7 @@
       "tags": [
         "ImportList"
       ],
-      "contract_fingerprint": "ea10f8ed01c5c655a2d0b09c4173558ceeda825e53ba6e499a00eceb869b5993",
+      "contract_fingerprint": "21f12cd94c139ba7305b375f72d4a41dcacfd1891d4e960597b55b67bf487522",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2972,7 +3073,7 @@
       "tags": [
         "ImportList"
       ],
-      "contract_fingerprint": "47773eade934d9cb765777bc3edf2b92621f926c686b0c803d372539c394c340",
+      "contract_fingerprint": "459b1c63ffba4edf980c3451591fb594bf4d736ba76808de24e39e74a65c0469",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -2998,7 +3099,7 @@
       "tags": [
         "ImportListExclusion"
       ],
-      "contract_fingerprint": "c69177671dba1402415437342e04675caec947010bb275382e506f429b3b3982",
+      "contract_fingerprint": "43f3015470af7a6e1bfba885c69879c5e9ffd8735fbfe2feb8e4bbd38a1e2305",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_import_list_exclusion",
@@ -3011,7 +3112,7 @@
       "tags": [
         "Indexer"
       ],
-      "contract_fingerprint": "8834a8325710f4ce1c8383d55cfdb375b19e02216ec26a8952174d4b54932ac4",
+      "contract_fingerprint": "46c61bca7ad6fdcdcc89504c766ed94802f1d13ffc948571d16a8687d8c63591",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_indexer",
@@ -3024,7 +3125,7 @@
       "tags": [
         "Indexer"
       ],
-      "contract_fingerprint": "ca4a2d95110b4e5854a15d1c99b611754adbf262551ab36b942a6a38543e1c9e",
+      "contract_fingerprint": "9bcc9272fe80ebf453be732c47fa074e6d0aab489fa10a2b35b8730768482aed",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3037,7 +3138,7 @@
       "tags": [
         "Indexer"
       ],
-      "contract_fingerprint": "3f003bfb415a7c62f028d6f21f5da949e2503dd95abba2dd03887a74b2c0befc",
+      "contract_fingerprint": "2822f4986cff74a81d41e1612ac90ad283b6fe9b3a23d59e6ea408a184480088",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3070,13 +3171,26 @@
       "rationale": "Manual import moves files and must never occur during plan or refresh."
     },
     {
+      "key": "POST /api/v1/manualimport/replacementfiles",
+      "method": "POST",
+      "path": "/api/v1/manualimport/replacementfiles",
+      "tags": [
+        "ManualImport"
+      ],
+      "contract_fingerprint": "e42002f97dfe8c881b5f0a438cf4d8dac235ae964115ae82bc4e732601fcc2f2",
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Manual import replacement previews support imperative file-import workflows and are not declarative Terraform state."
+    },
+    {
       "key": "POST /api/v1/matchinglog/preview",
       "method": "POST",
       "path": "/api/v1/matchinglog/preview",
       "tags": [
         "MatchingLog"
       ],
-      "contract_fingerprint": "3fc2ad8d9885d385f930021f84267841a6371cf6b82854b3e59168e1d9b144cf",
+      "contract_fingerprint": "90e1860a1a2920734fb2bc5ff93973dd0ed05d4264aa7ed4a60447e79c5bf8b1",
       "classification": "out-of-scope",
       "status": "excluded",
       "rationale": "Log matching previews may expose operational or sensitive data and are not Terraform state."
@@ -3088,7 +3202,7 @@
       "tags": [
         "Metadata"
       ],
-      "contract_fingerprint": "da8c1bf7cdaad8999cf3f0085e8dbb62a57f0a4f8aef835af28782c1422feaca",
+      "contract_fingerprint": "c1c2a36cc49c3e80105ebf3c6ace3402cd3febf844617a1126ecc4cb8c24f758",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_metadata",
@@ -3101,7 +3215,7 @@
       "tags": [
         "Metadata"
       ],
-      "contract_fingerprint": "8d5457ae178182b899cf277086712a4b2d06194982b98b2f96893bdf50812c33",
+      "contract_fingerprint": "1a8ae5dda13f404da4944cee09f761532cf70ad60f2020de6df91cadec761cc7",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3114,7 +3228,7 @@
       "tags": [
         "Metadata"
       ],
-      "contract_fingerprint": "fae0dde5c69f2e1bd00bd2f96e59f3a3eb4ba7c608b84317edd6390f26988f20",
+      "contract_fingerprint": "684c46f7a24adf95949a04adbd76896e0fbc9ed0bfc9d6d44cc6d3788d8bf21d",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3140,7 +3254,7 @@
       "tags": [
         "MetadataProfile"
       ],
-      "contract_fingerprint": "5d9866d6c99fdd29e978e489203d43ab7fe277623b37fad2d8937fdfe77b62ba",
+      "contract_fingerprint": "ec2c5805df45023477b07ea8df3194f5cdd25d56447318fc8b060654ea2b27ca",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_metadata_profile",
@@ -3153,7 +3267,7 @@
       "tags": [
         "Notification"
       ],
-      "contract_fingerprint": "d828b282300645af1ee4ee4c2adec5981f8f74467221eb870883a405f168ac26",
+      "contract_fingerprint": "09ea442fb22713d07f6cd17d4c315effab65be45523ac4bedaf2597d6451d9d3",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_notification",
@@ -3166,7 +3280,7 @@
       "tags": [
         "Notification"
       ],
-      "contract_fingerprint": "def90a8d83cecb06c25a3aa8bf1f80b0d50ef9cf84f75db4b9b65b9aaae660bd",
+      "contract_fingerprint": "783dfc338134f297f3e8f0e7f8b8548bd51cb4594afa010f4ab331c86729dbea",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3179,7 +3293,7 @@
       "tags": [
         "Notification"
       ],
-      "contract_fingerprint": "c7ae4e29c119f3a9a460c0cf9d71653bf79eecc4fca27920a95ab55bd3607dd8",
+      "contract_fingerprint": "a74c190c126993537362ef4ca8604ef08faa74d80430ee402ab7f5994cf7b35c",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3205,7 +3319,7 @@
       "tags": [
         "PendingAuthorImport"
       ],
-      "contract_fingerprint": "3c3684662a12e6fc15cea111efdde65af2e8b4bac429a453345aa430fc87b0a9",
+      "contract_fingerprint": "abe91682f4d9696fd3bd0f7ca85bde0e71c4781aa1d3325eb92beae476b7671d",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3231,7 +3345,7 @@
       "tags": [
         "QualityProfile"
       ],
-      "contract_fingerprint": "91d5abe03ab2f70d93fc2317772c863d497795729822e9f36d82307cb1b46a08",
+      "contract_fingerprint": "2e25b54fbb2db51a6141c9eb0efbc9d9160a731f78b37330ea0be8964ab315f1",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_quality_profile",
@@ -3257,7 +3371,7 @@
       "tags": [
         "QueueAction"
       ],
-      "contract_fingerprint": "717f1149d41b8eeaa51add7f7db8777383ef6e3a03c444ca870bc7a16f5f8abd",
+      "contract_fingerprint": "67aec45975c300a375ff50985fbf5e2b03829fffc34187c4cb4269604a002334",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3283,7 +3397,7 @@
       "tags": [
         "Release"
       ],
-      "contract_fingerprint": "bce6d09bf8c8ed2e3322d2064c7fee30937c0da0d5b52545998794e73c9ae456",
+      "contract_fingerprint": "e6d1f59aa97350bbd4d47eb930b7ae6d88cd24195bd8844db0c867f500456f36",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3296,7 +3410,7 @@
       "tags": [
         "ReleasePush"
       ],
-      "contract_fingerprint": "12d6f5b6f541145a349c9cadb3a58fb054439d8a566071b38fa15a59182f25c9",
+      "contract_fingerprint": "f1d1572df442b16912a5693c80863ab11193d47f21ccd050b4b0955c9d71e8d7",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3309,7 +3423,7 @@
       "tags": [
         "ReleaseProfile"
       ],
-      "contract_fingerprint": "2d53117fcb9f5e05431b414f335a26736ad8e6d4f466ec9514f9a2d67c23ab4c",
+      "contract_fingerprint": "ad2e86ce0c3919172b3e61d40397a4601ae5e1f53affccfd9f713d1a5cbda2e3",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_release_profile",
@@ -3322,7 +3436,7 @@
       "tags": [
         "RemotePathMapping"
       ],
-      "contract_fingerprint": "e5add80122bc3b3eb6b1388790cfeb2f98fd303aeb3bd370d2f211a038545a65",
+      "contract_fingerprint": "c17cda838d890405fdf66abd40c5fb4b299df838a0e4ab7779a621fc55b1e4d1",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_remote_path_mapping",
@@ -3335,7 +3449,7 @@
       "tags": [
         "RemotePathMapping"
       ],
-      "contract_fingerprint": "63836074a3805a73d0c3437cbe93545a5f64c427193b95c4c1cd5ec90d29ee2b",
+      "contract_fingerprint": "6f8c1ff53e84ff18037fa96c81d279f5d1e5945e7134e4436db325a3965b5ad8",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_remote_path_mapping",
@@ -3349,7 +3463,7 @@
       "tags": [
         "RootFolder"
       ],
-      "contract_fingerprint": "907eafd4cbd8124a0daf22c0a2d29d984b9fa3881859b21ed4c0f6c99887573f",
+      "contract_fingerprint": "2ef61ce490d30c9171dbfb410b6c8934a920222f7212b82376ceb4e95083d4f2",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_root_folder",
@@ -3362,7 +3476,7 @@
       "tags": [
         "RootFolder"
       ],
-      "contract_fingerprint": "b7b34006fc312321c09c40ea9e98852106d04fa554669e0f801a9d8f96b7fde8",
+      "contract_fingerprint": "74f41e07d1b0b617c779098193d49f7fb38433b060bc5ae35ed624cd106a49f7",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3375,7 +3489,7 @@
       "tags": [
         "AddSeries"
       ],
-      "contract_fingerprint": "436bae9dd0fa0ce0cb30e074a1e929fd5e82441ad026427143ced954f1bccd27",
+      "contract_fingerprint": "71d67740e799bbf7511216e65518b0cdc5b48578335aa38c270258bd98395266",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_series",
@@ -3414,7 +3528,7 @@
       "tags": [
         "Proxy"
       ],
-      "contract_fingerprint": "ecb2cc6531444f66d4af3d202d3af6d4f6bd2f8da6207c82641f35ee333c702d",
+      "contract_fingerprint": "2f63a973b0071342f5d00d010b4b7706d4746b1ba0d1d26ad0132ad2efd9eb0d",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_proxy",
@@ -3427,7 +3541,7 @@
       "tags": [
         "Proxy"
       ],
-      "contract_fingerprint": "02ccc41b9a3ce3134be71bf75c47e2ab32dcd7447c18f5386e4475afecf16c61",
+      "contract_fingerprint": "c0dd64489a81f795dee63da29e4464ee043ad3523921d6c39f68926cac6711ee",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3492,7 +3606,7 @@
       "tags": [
         "SettingsBackup"
       ],
-      "contract_fingerprint": "a8a409ac965c37df669afac7ea1b2a41712ec04f0f1697f903c283e82489b47e",
+      "contract_fingerprint": "f0ece4a74ab22d72fc5190590bd80a99f7f16d640533f2f041d195314321bbe1",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3505,7 +3619,7 @@
       "tags": [
         "SettingsBackup"
       ],
-      "contract_fingerprint": "28c71892f16ad9bb7529c7e6dae76950bc7347f6f4a5ba66e18b2515956b0172",
+      "contract_fingerprint": "ec7b8523d3a04d4d418a92397fccec989c375efa2783da0e3fae37c1e6a53bee",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#11",
@@ -3531,7 +3645,7 @@
       "tags": [
         "Tag"
       ],
-      "contract_fingerprint": "02811d82ac8768a1877d615d0cac0b466467e59aed83b925e7d76ad191477e2f",
+      "contract_fingerprint": "820ae32027c40b75169d258b6558677d5834de6944438cd90d6a3c811d4e0df6",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_tag",
@@ -3556,7 +3670,7 @@
       "tags": [
         "AuthorEditor"
       ],
-      "contract_fingerprint": "2c5a38ed65344b4e59c453233bceb32969f9fe570587aa83d9fac1f65fe38b87",
+      "contract_fingerprint": "b351c82a584a74c5e2218a6f7b6466cf48f7b9ed46a612752e51ca9667dc5f48",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_author",
@@ -3569,7 +3683,7 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "6dd9f9972ef11bf71e262b570e3a0514d91d7b6a21a5d710ecc9cb8d55c1d15a",
+      "contract_fingerprint": "2bd3c6023c0556ee6550323502491975a06ff6c55e73bc2e33e3184385197530",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_author",
@@ -3582,7 +3696,7 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "b04804bd3ad21a121b147d23b745956edb6a5365c19243d2b11cb801d3cda850",
+      "contract_fingerprint": "4ba4d314ed942c150e1b8ad3c27a43b68a19ff576f4edb9d08809a7ba981375d",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_author",
@@ -3595,7 +3709,7 @@
       "tags": [
         "Author"
       ],
-      "contract_fingerprint": "d39e0fb05ff915be9a1ecf4d5612687b7c12f75a98efc6bb6d7d5318ead2fce3",
+      "contract_fingerprint": "c5c1bdfd89b774f82cf19de98e54fe8a66de6afd80d641459de9becfb6daae7b",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_author",
@@ -3621,7 +3735,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "3c4aed5572c5a17accd6d2bbdacf2e6ef70a5627dcba3d10adb30f67ecf7e195",
+      "contract_fingerprint": "99a02e783d1ff00d90b1418fae265865759809b5d8fabaa06b6c389ca9f9576a",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -3634,7 +3748,7 @@
       "tags": [
         "BookEditor"
       ],
-      "contract_fingerprint": "e75a4429aac13474392d218e4cbbc2b2d22d93335597abd8dab47ea5398d41d4",
+      "contract_fingerprint": "824041c949690b43551a7a90d2b54b06f064d018d99fac2cd6e9e6b77086066b",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -3647,7 +3761,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "7f0e442d67e645cad9023e6ab2d75306f27bc85155f554ebe72807b0e325a252",
+      "contract_fingerprint": "12147d87ca1c5a83218c06e25c740f833e30d3f32d2a34a9637062d58f48c2bc",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_book",
@@ -3660,7 +3774,7 @@
       "tags": [
         "Book"
       ],
-      "contract_fingerprint": "0ca2851a1d919039978e1c9e015a7d5cbc5bbedc71158f89d44ea1ba744a8267",
+      "contract_fingerprint": "330773d14b8e6217f8412dc920aeb163780e601024424d57b12ed98d9b691f62",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_book",
@@ -3673,7 +3787,7 @@
       "tags": [
         "BookFile"
       ],
-      "contract_fingerprint": "46084991c5581a5292a3e47c564076cd291fcd29c72755a3491da7a03b6ff178",
+      "contract_fingerprint": "9bb50cc886525a8631040ebd982fcd6c6b7ee7b8ec2297f5ca938d548f83d37f",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#9",
@@ -3686,7 +3800,7 @@
       "tags": [
         "BookFile"
       ],
-      "contract_fingerprint": "bdce5a2719c81d3b5ec6dbc5675037882e0570a645cc25cb05a35d156563bbb3",
+      "contract_fingerprint": "9452d74680d19882538c6faf76c83e1fad543fc89efe778f08a7dbf30c58cf34",
       "classification": "action-only",
       "status": "excluded",
       "tracking_issue": "#9",
@@ -3699,7 +3813,7 @@
       "tags": [
         "ConversionConfig"
       ],
-      "contract_fingerprint": "25d950918044def89300dcc32f50c010720838ff0479aee670636906fe5f2bd6",
+      "contract_fingerprint": "3b33c12a99bf6236f218cf23113eeb2318b6548c482c2c831577fb2792653ce8",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_conversion_config",
@@ -3712,7 +3826,7 @@
       "tags": [
         "DevelopmentConfig"
       ],
-      "contract_fingerprint": "2c319ca64808fbdc9fe2e03369d4f42d33483685e72beb6d039d09177febf7e1",
+      "contract_fingerprint": "0b3129fe29e961e50888f9f21ae2dcf8a9c3b45a95c25f8e07d8e4dedda8966a",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_development_config",
@@ -3725,7 +3839,7 @@
       "tags": [
         "DownloadClientConfig"
       ],
-      "contract_fingerprint": "b6036815ccd25f3951d6370c40f19c4d21389685e628846fb073f8f6a4cf594b",
+      "contract_fingerprint": "67b3fe57c53f148c6bf48e46e8bb807f0c2f825805b2728c7c86885613c56ba9",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_download_client_config",
@@ -3738,7 +3852,7 @@
       "tags": [
         "HostConfig"
       ],
-      "contract_fingerprint": "4413443f7360fc47a1527af2cef5425e96c118d532aa9b3e97a064c9ad6c4422",
+      "contract_fingerprint": "b8fb27de8dada592f39537e6e519fb2b5943b606135164bd7017f9de64c0a3a4",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_host_config",
@@ -3751,7 +3865,7 @@
       "tags": [
         "IndexerConfig"
       ],
-      "contract_fingerprint": "8e2abf58ae6d2a1d2158b0f3d6263cafc0666e93a67e666c1aeadfab25832b03",
+      "contract_fingerprint": "4ae4955f71c196708db506d5faa8fed24120c58832caae722dc06fe7990cc219",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_indexer_config",
@@ -3764,7 +3878,7 @@
       "tags": [
         "MediaManagementConfig"
       ],
-      "contract_fingerprint": "8f4011be299bb1a1b1b5255c2215abd294e4137c20c230231a4c702e66f8e359",
+      "contract_fingerprint": "b151f732ea6129f7b9a01d5723e9595e1be3754699e134f1c2501fa7f68286a0",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_media_management_config",
@@ -3777,7 +3891,7 @@
       "tags": [
         "MetadataProviderConfig"
       ],
-      "contract_fingerprint": "0c0061588f1730d8c00cd5c485498b9004d6b23bbfb681466411e63b26144e6a",
+      "contract_fingerprint": "a4161287d29a7b04a9625e0996f452c4b6ad0eafdffd6e918dd165dc7afbce8c",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_metadata_provider_config",
@@ -3790,7 +3904,7 @@
       "tags": [
         "NamingConfig"
       ],
-      "contract_fingerprint": "e69b0f08f6c8e5d395cded182e60bc1da929be6830ab6a87a24943eecc673540",
+      "contract_fingerprint": "ae57d9b98e94fa6494ba22efce84fa02561793b9ef97c8fedfeb350bde6adf36",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_naming_config",
@@ -3803,7 +3917,7 @@
       "tags": [
         "UiConfig"
       ],
-      "contract_fingerprint": "77d0411ff96f259ae596923665b7f0e7ea83a5937d286f8999ca103822ef3f75",
+      "contract_fingerprint": "4b8cb13ce5c39ddda2f9b6b9041d0d354f38a7a1573b5c0711f1e5a5f565fba8",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_ui_config",
@@ -3816,7 +3930,7 @@
       "tags": [
         "CustomFilter"
       ],
-      "contract_fingerprint": "74102fb555af07f4e1062b4cc0f3adeaa8c7032f4afc440b04f7ef23226449f3",
+      "contract_fingerprint": "74919f4819b4c2168ca45cd7a288a37f7a444e3450fab08d26bddbc2acca5b61",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_custom_filter",
@@ -3829,7 +3943,7 @@
       "tags": [
         "CustomFormat"
       ],
-      "contract_fingerprint": "f85c846dac801c9d2aa187b0d299712199c7ebe7c9ce6e34dd7d43b927d7e12c",
+      "contract_fingerprint": "78df73378fbb4dc810d6cf9bf60a13c89de435c04c16756a6c126f88df31665c",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_custom_format",
@@ -3855,7 +3969,7 @@
       "tags": [
         "DelayProfile"
       ],
-      "contract_fingerprint": "1a41488d707050bd90d1c0d79d0d84d4bed7cfe5bca4bd2c17df666cc8d9e8d3",
+      "contract_fingerprint": "0a7c16b2251e2ff6d8929070338d1e2a57314eefce558e936d2d46cf0b056b9a",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_delay_profile",
@@ -3868,7 +3982,7 @@
       "tags": [
         "DownloadClient"
       ],
-      "contract_fingerprint": "af043a0d809fff46e9bd13640746c47c6be81b1ae35f81ba3732cdcc44e0262e",
+      "contract_fingerprint": "7c7b2b9c12f1d2d031a80f907d8c2f81500cb38ad36ba2320c14cc24a13a00e0",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_download_client",
@@ -3881,7 +3995,7 @@
       "tags": [
         "DownloadClient"
       ],
-      "contract_fingerprint": "bd3d620d9244212b11b960581c5f6ad7bd9f2867f7a73774331358426f0bb63c",
+      "contract_fingerprint": "c3afad1b491c59b2166aee4da905ecc2a37ca344ce4838b3cb3044a0e7af754d",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_download_client",
@@ -3894,7 +4008,7 @@
       "tags": [
         "ImportList"
       ],
-      "contract_fingerprint": "0a76c8ef574fef995b86b5cf00b00b2cff262705f0a4087cfbedca0e2481e9f1",
+      "contract_fingerprint": "3a1277f9adcee5e16b7b6838108cfb1c00d33c9ce8dd8815efbf75269fa64da0",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_import_list",
@@ -3907,7 +4021,7 @@
       "tags": [
         "ImportList"
       ],
-      "contract_fingerprint": "f5a9777b6207d3c7a9e5d5ad1168d1e9cf79503ec67dba7cf7d7eee3919a0aa1",
+      "contract_fingerprint": "5f9dde1083be0822321625aab8d9d3e75f927303425a9a6051d39d8b8c506a99",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_import_list",
@@ -3920,7 +4034,7 @@
       "tags": [
         "ImportListExclusion"
       ],
-      "contract_fingerprint": "320543b7f3133e2bb70292b340b9b8297aee65bae0c5e22d066278903841ef33",
+      "contract_fingerprint": "1458a3b32ca39dbaa6c5f6077d7ed923058011a8a1282ac991a6161d327073db",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_import_list_exclusion",
@@ -3933,7 +4047,7 @@
       "tags": [
         "Indexer"
       ],
-      "contract_fingerprint": "dd548c3fe8be1d86c271b0e8b44e610da1a9cf9d7c582ca297a2f95b74e1192d",
+      "contract_fingerprint": "2a882a5ef05220755efb07ed24f1fcdc9406b228e2e7012ebb9532c79b2f8c89",
       "classification": "resource",
       "status": "planned",
       "target": "chaptarr_indexer",
@@ -3946,7 +4060,7 @@
       "tags": [
         "Indexer"
       ],
-      "contract_fingerprint": "91807de49581300f5844cfc8ffca4a3d32b75d5f2e72f102b7beb8fdf71018a1",
+      "contract_fingerprint": "4d8aeaf21cda057c87927f063aed8d6e1c7576dc3d6dad2f6030d00608afdf88",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_indexer",
@@ -3959,7 +4073,7 @@
       "tags": [
         "Metadata"
       ],
-      "contract_fingerprint": "ed17dddbd4ad493a113c2d71dccd17f474799e9aed3b9f635476b66a0773c14a",
+      "contract_fingerprint": "841bf119ca537e822e36c18b9845d518834062179a68a5c502504208d309a9ed",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_metadata",
@@ -3972,7 +4086,7 @@
       "tags": [
         "MetadataProfile"
       ],
-      "contract_fingerprint": "e4e3209082e6f74c800e6e11746ff3bd46eb9972e931e298cd3927eae7eee675",
+      "contract_fingerprint": "4871824b9dc226113262bf6b65f39709885697294e846d2f77fe9873ede08eb8",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_metadata_profile",
@@ -3985,7 +4099,7 @@
       "tags": [
         "Notification"
       ],
-      "contract_fingerprint": "5f484222ca4e49fe90cfe4d49a0a37111565f3d56e939d82566f2cfb69cb4529",
+      "contract_fingerprint": "c6afb29cfe664be502e90f90f2c3131035d07a2e2f9f4794049c94553aada23d",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_notification",
@@ -4011,7 +4125,7 @@
       "tags": [
         "QualityDefinition"
       ],
-      "contract_fingerprint": "5c508217505835e43a93635b0b346973303e76296e4c0eeddeb3f97068cdbe14",
+      "contract_fingerprint": "e365a8411a79946f9becfb507b8ca450f545bd7b6be8a0f1f7de8a9c7f9bbaaa",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_quality_definition",
@@ -4024,7 +4138,7 @@
       "tags": [
         "QualityProfile"
       ],
-      "contract_fingerprint": "38c14a8b70c707b110f56651ade6bbf78df5cd4fce5e075d7daa4e14bf5aa0d8",
+      "contract_fingerprint": "7418ad92274a0fb5826b80e7bbb2dc808eaff8dd7269be1741ec45df2a5bacf0",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_quality_profile",
@@ -4037,7 +4151,7 @@
       "tags": [
         "ReleaseProfile"
       ],
-      "contract_fingerprint": "a3670037f70ae5c94e091b68a69e9d5526ca1d7f580192b4a1846957a77c95ea",
+      "contract_fingerprint": "cdb833add1f662042d1282480f27d13aa34ddf4eed0913775956559662e188f1",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_release_profile",
@@ -4050,7 +4164,7 @@
       "tags": [
         "RemotePathMapping"
       ],
-      "contract_fingerprint": "12746ba91a1f73512901f3dc717853c6c1bc9ef0e62626caa00f8cf7e7b5c56f",
+      "contract_fingerprint": "cc2319097057dd56e62095cc3eccb72e2f63d2e9636ea5c7eb6fc28891654bff",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_remote_path_mapping",
@@ -4063,7 +4177,7 @@
       "tags": [
         "RootFolder"
       ],
-      "contract_fingerprint": "7b00820d50c4024b4e60903dcf9885a7eff1d6fe53bfb38c6181ecd555b14d78",
+      "contract_fingerprint": "8a129966a16c834a6ea8b2a6623f0039fc68dc9f96a49dfa5a99a986780b4b72",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_root_folder",
@@ -4076,7 +4190,7 @@
       "tags": [
         "Series"
       ],
-      "contract_fingerprint": "1da362544b06bd1e57b4c378b09ea0e0b7ae33e8b6aecb8bf9036a4cf0279584",
+      "contract_fingerprint": "c92778f3947593649f0856b454cda229aa9c16dd3207328290cbc951b90a8f6f",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_series",
@@ -4089,7 +4203,7 @@
       "tags": [
         "Proxy"
       ],
-      "contract_fingerprint": "4d282f29fe51ef98196a9ff78e71d8188d82481b9c2733041f2e4e77a7991cd6",
+      "contract_fingerprint": "b9fc9b707d965df54bd13989f62d9ebb34bc3a2e9168c5a13a2137d14f205973",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_proxy",
@@ -4102,7 +4216,7 @@
       "tags": [
         "Tag"
       ],
-      "contract_fingerprint": "8c393913c2f9f0bff5c141f23d5cdde8c978939c174d3a64ef2aef81443205f0",
+      "contract_fingerprint": "484a635783fcaf08f66f0a19d95388293844894236fc74c87a00be9d7bb33f57",
       "classification": "resource",
       "status": "implemented",
       "target": "chaptarr_tag",

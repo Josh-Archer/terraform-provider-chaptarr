@@ -20,39 +20,41 @@ var _ resource.ResourceWithImportState = &indexerResource{}
 
 type indexerResource struct{ client *client.Client }
 type indexerModel struct {
-	ID                      types.String `tfsdk:"id"`
-	Name                    types.String `tfsdk:"name"`
-	ImplementationName      types.String `tfsdk:"implementation_name"`
-	Implementation          types.String `tfsdk:"implementation"`
-	ConfigContract          types.String `tfsdk:"config_contract"`
-	Enable                  types.Bool   `tfsdk:"enable"`
-	TestOnApply             types.Bool   `tfsdk:"test_on_apply"`
-	Tags                    types.Set    `tfsdk:"tags"`
-	FieldValuesJSON         types.String `tfsdk:"field_values_json"`
-	FieldValuesSHA256       types.String `tfsdk:"field_values_sha256"`
-	SecretFields            types.Map    `tfsdk:"secret_fields"`
-	ProtectedFieldNames     types.Set    `tfsdk:"protected_field_names"`
-	EnableRSS               types.Bool   `tfsdk:"enable_rss"`
-	EnableAutomaticSearch   types.Bool   `tfsdk:"enable_automatic_search"`
-	EnableInteractiveSearch types.Bool   `tfsdk:"enable_interactive_search"`
-	SupportsRSS             types.Bool   `tfsdk:"supports_rss"`
-	SupportsSearch          types.Bool   `tfsdk:"supports_search"`
-	Protocol                types.String `tfsdk:"protocol"`
-	Priority                types.Int64  `tfsdk:"priority"`
-	DownloadClientID        types.Int64  `tfsdk:"download_client_id"`
-	ProxyID                 types.Int64  `tfsdk:"proxy_id"`
+	ID                       types.String `tfsdk:"id"`
+	Name                     types.String `tfsdk:"name"`
+	ImplementationName       types.String `tfsdk:"implementation_name"`
+	Implementation           types.String `tfsdk:"implementation"`
+	ConfigContract           types.String `tfsdk:"config_contract"`
+	Enable                   types.Bool   `tfsdk:"enable"`
+	TestOnApply              types.Bool   `tfsdk:"test_on_apply"`
+	Tags                     types.Set    `tfsdk:"tags"`
+	FieldValuesJSON          types.String `tfsdk:"field_values_json"`
+	FieldValuesSHA256        types.String `tfsdk:"field_values_sha256"`
+	SecretFields             types.Map    `tfsdk:"secret_fields"`
+	ProtectedFieldNames      types.Set    `tfsdk:"protected_field_names"`
+	EnableRSS                types.Bool   `tfsdk:"enable_rss"`
+	EnableAutomaticSearch    types.Bool   `tfsdk:"enable_automatic_search"`
+	EnableInteractiveSearch  types.Bool   `tfsdk:"enable_interactive_search"`
+	SupportsRSS              types.Bool   `tfsdk:"supports_rss"`
+	SupportsSearch           types.Bool   `tfsdk:"supports_search"`
+	SupportsNarratorMetadata types.Bool   `tfsdk:"supports_narrator_metadata"`
+	Protocol                 types.String `tfsdk:"protocol"`
+	Priority                 types.Int64  `tfsdk:"priority"`
+	DownloadClientID         types.Int64  `tfsdk:"download_client_id"`
+	ProxyID                  types.Int64  `tfsdk:"proxy_id"`
 }
 type indexerAPI struct {
 	integrationBaseAPI
-	EnableRSS               bool   `json:"enableRss"`
-	EnableAutomaticSearch   bool   `json:"enableAutomaticSearch"`
-	EnableInteractiveSearch bool   `json:"enableInteractiveSearch"`
-	SupportsRSS             bool   `json:"supportsRss"`
-	SupportsSearch          bool   `json:"supportsSearch"`
-	Protocol                string `json:"protocol"`
-	Priority                int64  `json:"priority"`
-	DownloadClientID        int64  `json:"downloadClientId"`
-	ProxyID                 *int64 `json:"proxyId"`
+	EnableRSS                bool   `json:"enableRss"`
+	EnableAutomaticSearch    bool   `json:"enableAutomaticSearch"`
+	EnableInteractiveSearch  bool   `json:"enableInteractiveSearch"`
+	SupportsRSS              bool   `json:"supportsRss"`
+	SupportsSearch           bool   `json:"supportsSearch"`
+	SupportsNarratorMetadata *bool  `json:"supportsNarratorMetadata,omitempty"`
+	Protocol                 string `json:"protocol"`
+	Priority                 int64  `json:"priority"`
+	DownloadClientID         int64  `json:"downloadClientId"`
+	ProxyID                  *int64 `json:"proxyId"`
 }
 
 func newIndexerResource() resource.Resource { return &indexerResource{} }
@@ -66,6 +68,7 @@ func (r *indexerResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 	a["enable_interactive_search"] = schema.BoolAttribute{Required: true}
 	a["supports_rss"] = schema.BoolAttribute{Computed: true}
 	a["supports_search"] = schema.BoolAttribute{Computed: true}
+	a["supports_narrator_metadata"] = schema.BoolAttribute{Computed: true}
 	a["protocol"] = schema.StringAttribute{Computed: true}
 	a["priority"] = schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.Between(1, 50)}}
 	a["download_client_id"] = schema.Int64Attribute{Optional: true, Computed: true, Validators: []validator.Int64{int64validator.AtLeast(0)}}
@@ -154,6 +157,11 @@ func (r *indexerResource) refresh(ctx context.Context, s *indexerModel, target *
 	s.EnableInteractiveSearch = types.BoolValue(current.EnableInteractiveSearch)
 	s.SupportsRSS = types.BoolValue(current.SupportsRSS)
 	s.SupportsSearch = types.BoolValue(current.SupportsSearch)
+	if current.SupportsNarratorMetadata == nil {
+		s.SupportsNarratorMetadata = types.BoolNull()
+	} else {
+		s.SupportsNarratorMetadata = types.BoolValue(*current.SupportsNarratorMetadata)
+	}
 	s.Protocol = types.StringValue(current.Protocol)
 	s.Priority = types.Int64Value(current.Priority)
 	s.DownloadClientID = types.Int64Value(current.DownloadClientID)

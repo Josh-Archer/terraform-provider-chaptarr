@@ -514,6 +514,9 @@ func mapQualityProfile(object map[string]any) (DiscoveredResource, error) {
 		"cutoff_format_score":                cutoffScore,
 		"format_items":                       formats,
 	}
+	if confirm, ok := object["confirmAutomaticUpgrades"].(bool); ok {
+		attrs["confirm_automatic_upgrades"] = confirm
+	}
 	if _, present := object["convertToQualityId"]; present && object["convertToQualityId"] != nil {
 		convert, ok := intFromAny(object["convertToQualityId"])
 		if !ok || convert < 1 {

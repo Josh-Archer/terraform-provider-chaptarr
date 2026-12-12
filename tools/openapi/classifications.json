@@ -1,18 +1,18 @@
 {
   "version": 1,
   "source": {
-    "blob_sha": "50f2407f8c99cfb9d74e71fa00785207aa17791f",
-    "commit": "e67374f4b3fed01bbf08f18672add944062fcb49",
+    "blob_sha": "cf310ccbb3a706c35c738db3df7672a266ca111a",
+    "commit": "04c1ed1fba2ba08b72ea5e80f85578eaa076ffe3",
     "drift_url": "https://api.github.com/repos/Chaptarr/chaptarr/releases/latest",
     "openapi_version": "3.0.4",
-    "operation_count": 316,
-    "path_count": 235,
+    "operation_count": 325,
+    "path_count": 243,
     "repository": "Chaptarr/chaptarr",
-    "schema_count": 229,
-    "global_contract_fingerprint": "baaa9cfd2ae58b9ab59dba250d71496fd16238f2cc08e2d05cb14d740b29da77",
-    "sha256": "1444bc8e56f39a741070b4434a63dea7a18b9ef7e6f0f2fb105a2882a2a352d6",
-    "tag": "v0.9.965",
-    "tag_count": 87
+    "schema_count": 250,
+    "global_contract_fingerprint": "3ac61169ca9c5def9d5d0a55293ad773b659a2aca4b6ca17e82d3a9b78e878aa",
+    "sha256": "56cba94bc5a02fb46be5ae2b3994c772a349ccda022c1f5b96d5f0e419d7f056",
+    "tag": "v0.9.1000",
+    "tag_count": 88
   },
   "operations": {
     "DELETE /api/v1/author/editor": {
@@ -201,6 +201,12 @@
       "tracking_issue": "#11",
       "rationale": "Queue cancellation/removal is destructive operational behavior and requires explicit tooling."
     },
+    "DELETE /api/v1/release": {
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Stopping an active release search is an imperative operational action and must never run during plan or refresh."
+    },
     "DELETE /api/v1/releaseprofile/{id}": {
       "classification": "resource",
       "status": "implemented",
@@ -230,6 +236,18 @@
       "status": "implemented",
       "target": "chaptarr_proxy",
       "tracking_issue": "#7"
+    },
+    "DELETE /api/v1/system/backup/restore": {
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Backup deletion or restoration is imperative maintenance and must never run during plan or refresh."
+    },
+    "DELETE /api/v1/system/backup/restore/failed": {
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Backup deletion or restoration is imperative maintenance and must never run during plan or refresh."
     },
     "DELETE /api/v1/system/backup/{id}": {
       "classification": "action-only",
@@ -451,6 +469,11 @@
       "status": "implemented",
       "target": "chaptarr_media_management_config",
       "tracking_issue": "#2"
+    },
+    "GET /api/v1/config/mediamanagement/covercleanup": {
+      "classification": "out-of-scope",
+      "status": "excluded",
+      "rationale": "Orphaned cover cleanup size estimates are interactive UI maintenance previews, not declarative Terraform state."
     },
     "GET /api/v1/config/mediamanagement/{id}": {
       "classification": "resource",
@@ -831,6 +854,12 @@
       "target": "chaptarr_pending_author_import",
       "tracking_issue": "#11"
     },
+    "GET /api/v1/pendingauthorimport/paged": {
+      "classification": "data-source",
+      "status": "implemented",
+      "target": "chaptarr_pending_author_import",
+      "tracking_issue": "#11"
+    },
     "GET /api/v1/pendingauthorimport/profiles/options": {
       "classification": "data-source",
       "status": "implemented",
@@ -1011,6 +1040,12 @@
       "target": "chaptarr_backups",
       "tracking_issue": "#11"
     },
+    "GET /api/v1/system/backup/status": {
+      "classification": "data-source",
+      "status": "implemented",
+      "target": "chaptarr_backups",
+      "tracking_issue": "#11"
+    },
     "GET /api/v1/system/proxy/debug": {
       "classification": "out-of-scope",
       "status": "excluded",
@@ -1183,6 +1218,11 @@
       "target": "chaptarr_author",
       "tracking_issue": "#8"
     },
+    "POST /api/v1/author/deletepreview": {
+      "classification": "out-of-scope",
+      "status": "excluded",
+      "rationale": "Interactive author-deletion impact previews belong to the Chaptarr UI, not declarative Terraform state."
+    },
     "POST /api/v1/author/import": {
       "classification": "resource",
       "status": "planned",
@@ -1224,6 +1264,11 @@
       "status": "planned",
       "target": "chaptarr_book",
       "tracking_issue": "#9"
+    },
+    "POST /api/v1/bookfile/deletepreview": {
+      "classification": "out-of-scope",
+      "status": "excluded",
+      "rationale": "Interactive book-file deletion impact previews belong to the Chaptarr UI, not declarative Terraform state."
     },
     "POST /api/v1/bookshelf": {
       "classification": "action-only",
@@ -1416,6 +1461,12 @@
       "status": "excluded",
       "tracking_issue": "#11",
       "rationale": "Manual import moves files and must never occur during plan or refresh."
+    },
+    "POST /api/v1/manualimport/replacementfiles": {
+      "classification": "action-only",
+      "status": "excluded",
+      "tracking_issue": "#11",
+      "rationale": "Manual import replacement previews support imperative file-import workflows and are not declarative Terraform state."
     },
     "POST /api/v1/matchinglog/preview": {
       "classification": "out-of-scope",
