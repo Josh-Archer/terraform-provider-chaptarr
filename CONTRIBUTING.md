@@ -32,6 +32,15 @@ OpenAPI changes require an upstream version pin, provenance update, review of
 every changed operation classification, regenerated inventory and docs, and a
 passing `go run ./tools/openapi check`.
 
+## Pull request titles
+
+PRs are squash-merged and release-please builds the CHANGELOG and version from
+the title, so it must be a Conventional Commit: `<type>[(scope)][!]: <description>`
+with type one of feat, fix, perf, revert, docs, style, refactor, test, build, ci,
+chore. Mark breaking changes with `!` and describe the migration in the PR body.
+The `PR Title` workflow enforces this; run
+`bash ./scripts/check-pr-title_test.sh` to test the checker locally.
+
 ## Releases
 
 0.x is the release line. The manifest in `.release-please-manifest.json` is
