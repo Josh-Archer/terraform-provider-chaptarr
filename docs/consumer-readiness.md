@@ -102,7 +102,7 @@ On 0.x, release-please maps a breaking change to a minor bump and a feature
 to a patch bump (`bump-minor-pre-major` and `bump-patch-for-minor-pre-major`
 in `.github/release-please-config.json`). Compatibility evidence for a 0.x
 release is the generated [compatibility matrix](compatibility.md). The pinned
-contract is Chaptarr `v0.9.965`. Acceptance images are `0.9.929`, `0.9.925`,
+contract is Chaptarr `v0.9.1000`. Acceptance images are `0.9.929`, `0.9.925`,
 and `0.9.914`, each recorded as a `compatibility-candidate`.
 
 ### Upstream API stable tag
@@ -131,7 +131,7 @@ below.
    that image.
 
 A published 0.x GitHub Release stays outside this definition, including when
-the release omits the prerelease flag. The current pin, `v0.9.965`, is a
+the release omits the prerelease flag. The current pin, `v0.9.1000`, is a
 pre-1.0 upstream tag. No compatibility-matrix row uses `pinned-contract`.
 
 ### Coverage threshold
@@ -163,12 +163,12 @@ classification, regenerated inventory and docs, and a passing
 The proposing pull request lists every resource operation that remains
 `planned`, with a one-line reason for each.
 
-On the `v0.9.965` matrix this section was written against, the generated
-summary is 80 implemented data-source operations, 0 planned data-source
-operations, 117 implemented resource operations, and 42 planned resource
-operations (316 operations in total). `117 * 10 >= 159 * 9` is false
+On the `v0.9.1000` matrix, the generated summary is 82 implemented
+data-source operations, 0 planned data-source operations, 117 implemented
+resource operations, and 42 planned resource operations (325 operations in
+total, including excluded rows). `117 * 10 >= 159 * 9` is false
 (`1170 < 1431`). The coverage gate is open. The manifest version at that
-commit is `0.11.21`.
+commit is `0.11.27`.
 
 ### Release gates
 
@@ -197,9 +197,15 @@ commit is `0.11.21`.
    configuration replay applies, the following plan is empty, and an upgrade
    from the previous provider release succeeds; the lifecycle suite passes
    on Terraform and on OpenTofu; a clean registry install resolves the
-   release. Those workflows are tracked by
-   [#104](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/104)
-   and are absent from this repository, so this gate is open.
+   release. These workflows exist (added under
+   [#104](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/104)):
+   the `Consumer Replay (arr-config)` job in `.github/workflows/ci.yml`, which
+   the `consumer-replay-gate` job in `.github/workflows/release.yml` requires
+   for the tagged commit; `.github/workflows/lifecycle.yml` (weekly and on
+   dispatch, both engines); and `.github/workflows/registry-install.yml`
+   (daily, on dispatch, and on a published release, against both
+   registries). The gate is met when all three are green for the `v1.0.0`
+   commit and tag. Link those runs in the checklist pull request.
 
 <a id="provider-1-0-checklist"></a>
 
