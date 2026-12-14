@@ -171,8 +171,12 @@ jobs:
 
       - name: Detect signing availability
         id: signing
+        env:
+          # Only a boolean reaches the script; the key and passphrase never
+          # appear in the generated script text.
+          HAS_SIGNING_SECRETS: ${{ secrets.GPG_PRIVATE_KEY != '' && secrets.PASSPHRASE != '' }}
         run: |
-          if [ -n "${{ secrets.GPG_PRIVATE_KEY }}" ] && [ -n "${{ secrets.PASSPHRASE }}" ]; then
+          if [ "${HAS_SIGNING_SECRETS}" = "true" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
@@ -232,6 +236,10 @@ jobs:
         if: steps.release_state.outputs.published != 'true' && steps.import_gpg.outputs.fingerprint != ''
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
+          # Keep in step with the Release Snapshot step in ci.yml;
+          # tools/workflows checks that the two pins match.
+          distribution: goreleaser
+          version: v2.17.1
           workdir: source
           args: release --clean --config ../release-control/.goreleaser.yml
         env:
@@ -244,6 +252,10 @@ jobs:
         if: steps.release_state.outputs.published != 'true' && steps.import_gpg.outputs.fingerprint == ''
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
+          # Keep in step with the Release Snapshot step in ci.yml;
+          # tools/workflows checks that the two pins match.
+          distribution: goreleaser
+          version: v2.17.1
           workdir: source
           args: release --clean --skip=sign --config ../release-control/.goreleaser.yml
         env:

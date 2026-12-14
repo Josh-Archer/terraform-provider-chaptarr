@@ -2,8 +2,14 @@ package provider
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/pbkdf2"
+	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -24,7 +30,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	_ "github.com/lib/pq"
+	"github.com/lib/pq"
 )
 
 const postgresMaintenanceDB = "postgres"
@@ -161,7 +167,7 @@ func postgresDatabaseSchema(version int64) schema.Schema {
 			},
 			"is_healthy": schema.BoolAttribute{
 				Computed:            true,
-				MarkdownDescription: "True if all databases exist and accept connections from the role.",
+				MarkdownDescription: "True when the last create or update finished the role and database setup. It does not test that the role can log in, and refresh does not re-check it.",
 			},
 		},
 	}
@@ -315,13 +321,13 @@ func (r *postgresDatabaseResource) applyDatabaseSetup(ctx context.Context, model
 	}
 
 	if !roleExists {
-		createRoleSQL := fmt.Sprintf("CREATE ROLE %s WITH LOGIN PASSWORD '%s';", sanitizeIdent(roleName), escapeLiteral(rolePwd))
+		createRoleSQL := roleLoginPasswordSQL("CREATE", roleName, rolePwd)
 		if _, err := db.ExecContext(ctx, createRoleSQL); err != nil {
 			r.addError(resp, "Role Creation Failed", fmt.Sprintf("Failed to create role %s.", roleName))
 			return
 		}
 	} else {
-		alterRoleSQL := fmt.Sprintf("ALTER ROLE %s WITH LOGIN PASSWORD '%s';", sanitizeIdent(roleName), escapeLiteral(rolePwd))
+		alterRoleSQL := roleLoginPasswordSQL("ALTER", roleName, rolePwd)
 		if _, err := db.ExecContext(ctx, alterRoleSQL); err != nil {
 			r.addError(resp, "Role Update Failed", fmt.Sprintf("Failed to update role %s.", roleName))
 			return
@@ -546,8 +552,64 @@ func sanitizeIdent(ident string) string {
 	return `"` + strings.ReplaceAll(ident, `"`, `""`) + `"`
 }
 
-func escapeLiteral(lit string) string {
-	return strings.ReplaceAll(lit, `'`, `''`)
+// roleLoginPasswordSQL builds CREATE/ALTER ROLE ... WITH LOGIN PASSWORD.
+// The password is sent as a SCRAM-SHA-256 verifier where possible so the
+// cleartext never reaches the server or its statement logs.
+func roleLoginPasswordSQL(verb, roleName, password string) string {
+	secret := password
+	if verifier, err := scramSHA256Verifier(password); err == nil {
+		secret = verifier
+	}
+	// QuoteLiteral prefixes " E" when the value holds a backslash.
+	return fmt.Sprintf("%s ROLE %s WITH LOGIN PASSWORD %s;", verb, sanitizeIdent(roleName), strings.TrimLeft(pq.QuoteLiteral(secret), " "))
+}
+
+const (
+	scramIterations = 4096 // PostgreSQL's default scram_iterations.
+	scramSaltLength = 16   // PostgreSQL's SCRAM_DEFAULT_SALT_LEN.
+)
+
+var errScramUnsupportedPassword = errors.New("password needs SASLprep")
+
+// scramSHA256Verifier returns the PostgreSQL SCRAM-SHA-256 secret for a
+// password, in the format the server stores in pg_authid.rolpassword.
+//
+// PostgreSQL runs SASLprep on the password before hashing. SASLprep leaves
+// printable ASCII unchanged, so only that range is hashed here. Other
+// passwords return errScramUnsupportedPassword and the caller sends the
+// cleartext, letting the server apply its own normalization.
+func scramSHA256Verifier(password string) (string, error) {
+	salt := make([]byte, scramSaltLength)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+	return scramSHA256VerifierWithSalt(password, salt, scramIterations)
+}
+
+func scramSHA256VerifierWithSalt(password string, salt []byte, iterations int) (string, error) {
+	if password == "" {
+		return "", errScramUnsupportedPassword
+	}
+	for i := 0; i < len(password); i++ {
+		if password[i] < 0x20 || password[i] > 0x7e {
+			return "", errScramUnsupportedPassword
+		}
+	}
+	salted, err := pbkdf2.Key(sha256.New, password, salt, iterations, sha256.Size)
+	if err != nil {
+		return "", err
+	}
+	clientKey := scramHMAC(salted, "Client Key")
+	storedKey := sha256.Sum256(clientKey)
+	serverKey := scramHMAC(salted, "Server Key")
+	b64 := base64.StdEncoding.EncodeToString
+	return fmt.Sprintf("SCRAM-SHA-256$%d:%s$%s:%s", iterations, b64(salt), b64(storedKey[:]), b64(serverKey)), nil
+}
+
+func scramHMAC(key []byte, message string) []byte {
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte(message))
+	return mac.Sum(nil)
 }
 
 func grantRoleMembershipSQL(roleName, memberUser string) string {
