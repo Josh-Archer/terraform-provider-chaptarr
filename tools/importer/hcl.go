@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // sensitiveValue marks an attribute whose live value must not be written.
@@ -228,12 +230,12 @@ func GenerateVariables(resources []DiscoveredResource) string {
 `)
 	for _, decl := range decls {
 		sb.WriteString("variable ")
-		sb.WriteString(strconv.Quote(decl.Name))
+		sb.WriteString(hclQuote(decl.Name))
 		sb.WriteString(" {\n")
 		sb.WriteString("  type        = string\n")
 		sb.WriteString("  sensitive   = true\n")
 		sb.WriteString("  description = ")
-		sb.WriteString(strconv.Quote(decl.Description))
+		sb.WriteString(hclQuote(decl.Description))
 		sb.WriteString("\n}\n\n")
 	}
 	return sb.String()
@@ -291,7 +293,53 @@ func hclIdent(key string) string {
 	if hclIdentPattern.MatchString(key) {
 		return key
 	}
-	return strconv.Quote(key)
+	return hclQuote(key)
+}
+
+// hclQuote renders value as an HCL quoted string literal whose parsed value
+// is exactly value. Go's strconv.Quote is not suitable: HCL treats "${" and
+// "%{" as template sequences and rejects Go escapes such as \a, \v and \x01.
+func hclQuote(value string) string {
+	var sb strings.Builder
+	sb.Grow(len(value) + 2)
+	sb.WriteByte('"')
+	for i := 0; i < len(value); {
+		r, size := utf8.DecodeRuneInString(value[i:])
+		next := ""
+		if i+size < len(value) {
+			next = value[i+size : i+size+1]
+		}
+		i += size
+		switch {
+		case r == '\\':
+			sb.WriteString(`\\`)
+		case r == '"':
+			sb.WriteString(`\"`)
+		case r == '\n':
+			sb.WriteString(`\n`)
+		case r == '\r':
+			sb.WriteString(`\r`)
+		case r == '\t':
+			sb.WriteString(`\t`)
+		case (r == '$' || r == '%') && next == "{":
+			// "$${" and "%%{" are HCL's escapes for a literal "${" and "%{".
+			sb.WriteRune(r)
+			sb.WriteRune(r)
+		case r == utf8.RuneError && size == 1:
+			// Invalid UTF-8 cannot appear in an HCL file; keep the replacement rune.
+			sb.WriteString(`\uFFFD`)
+		case !unicode.IsPrint(r):
+			if r > 0xFFFF {
+				fmt.Fprintf(&sb, `\U%08X`, r)
+			} else {
+				fmt.Fprintf(&sb, `\u%04X`, r)
+			}
+		default:
+			sb.WriteRune(r)
+		}
+	}
+	sb.WriteByte('"')
+	return sb.String()
 }
 
 func writeAttrs(sb *strings.Builder, indent string, attrs map[string]any) {
@@ -323,7 +371,7 @@ func writeAttribute(sb *strings.Builder, indent, key string, value any) {
 	case varRef:
 		fmt.Fprintf(sb, "%s%-25s = var.%s\n", indent, rendered, typed.Name)
 	case string:
-		fmt.Fprintf(sb, "%s%-25s = %s\n", indent, rendered, strconv.Quote(typed))
+		fmt.Fprintf(sb, "%s%-25s = %s\n", indent, rendered, hclQuote(typed))
 	case bool:
 		fmt.Fprintf(sb, "%s%-25s = %t\n", indent, rendered, typed)
 	case int64:
@@ -365,7 +413,7 @@ func writeObjectList(sb *strings.Builder, indent string, items objectList) {
 func quoteStrings(values []string) string {
 	quoted := make([]string, len(values))
 	for i, item := range values {
-		quoted[i] = strconv.Quote(item)
+		quoted[i] = hclQuote(item)
 	}
 	return strings.Join(quoted, ", ")
 }
@@ -391,7 +439,7 @@ func GenerateImportBlocks(resources []DiscoveredResource) string {
 	for _, res := range resources {
 		sb.WriteString("import {\n")
 		fmt.Fprintf(&sb, "  to = %s.%s\n", res.ResourceType, res.ResourceName)
-		fmt.Fprintf(&sb, "  id = %s\n", strconv.Quote(res.ImportID))
+		fmt.Fprintf(&sb, "  id = %s\n", hclQuote(res.ImportID))
 		sb.WriteString("}\n\n")
 	}
 	return sb.String()
