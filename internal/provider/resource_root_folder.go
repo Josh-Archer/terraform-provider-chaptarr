@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -166,7 +167,7 @@ func (r *rootFolderResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			"ebook_tags":                            tagSet("Ebook tag identifiers."),
 			"accessible":                            schema.BoolAttribute{Computed: true}, "free_space": schema.Int64Attribute{Computed: true}, "total_space": schema.Int64Attribute{Computed: true},
 			"is_effective_default_audiobook": schema.BoolAttribute{Computed: true}, "is_effective_default_ebook": schema.BoolAttribute{Computed: true},
-			"allow_destroy": schema.BoolAttribute{Optional: true, MarkdownDescription: "Must be true before Terraform may remove the Chaptarr registration. Chaptarr does not delete library files."},
+			"allow_destroy": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false), MarkdownDescription: "Must be true before Terraform may remove the Chaptarr registration. Chaptarr does not delete library files. Defaults to false."},
 		},
 	}
 }
