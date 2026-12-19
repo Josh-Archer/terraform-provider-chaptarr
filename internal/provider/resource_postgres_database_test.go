@@ -101,7 +101,9 @@ func TestPostgresDatabaseRolePasswordSQLOmitsCleartext(t *testing.T) {
 		}
 	}
 	// A fresh salt per statement: two verifiers for one password differ.
-	if roleLoginPasswordSQL("ALTER", "r", password) == roleLoginPasswordSQL("ALTER", "r", password) {
+	first := roleLoginPasswordSQL("ALTER", "r", password)
+	second := roleLoginPasswordSQL("ALTER", "r", password)
+	if first == second {
 		t.Fatal("expected a random salt for each verifier")
 	}
 }
