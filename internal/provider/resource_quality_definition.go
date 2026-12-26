@@ -69,11 +69,11 @@ func (r *qualityDefinitionResource) Schema(_ context.Context, _ resource.SchemaR
 		Attributes: map[string]schema.Attribute{
 			"id":           schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
 			"quality_id":   schema.Int64Attribute{Required: true, Validators: []validator.Int64{int64validator.AtLeast(1)}, PlanModifiers: []planmodifier.Int64{int64planmodifier.RequiresReplace()}},
-			"quality_name": schema.StringAttribute{Computed: true},
-			"title":        schema.StringAttribute{Computed: true},
-			"group_name":   schema.StringAttribute{Computed: true},
-			"group_weight": schema.Int64Attribute{Computed: true},
-			"weight":       schema.Int64Attribute{Computed: true},
+			"quality_name": schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
+			"title":        schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
+			"group_name":   schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}},
+			"group_weight": schema.Int64Attribute{Computed: true, PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}},
+			"weight":       schema.Int64Attribute{Computed: true, PlanModifiers: []planmodifier.Int64{int64planmodifier.UseStateForUnknown()}},
 			"minimum_size": schema.Float64Attribute{Optional: true, Computed: true},
 			"maximum_size": schema.Float64Attribute{Optional: true, Computed: true},
 		},
@@ -138,7 +138,15 @@ func (r *qualityDefinitionResource) Update(ctx context.Context, req resource.Upd
 		}
 		return
 	}
-	current := qualityDefinitionFromModel(plan, id)
+	// Chaptarr's PUT replaces the whole definition, so start from the live
+	// document and apply only the Terraform-managed size thresholds. Building the
+	// body from the plan would send empty or zero values for server-owned fields
+	// such as title and weight whenever they are planned as unknown.
+	current, ok := r.fetch(ctx, id, &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	mergeQualityDefinitionPlan(plan, current)
 	updateProfile(ctx, r.client, "/api/v1/qualitydefinition/"+strconv.FormatInt(id, 10), current, "quality definition", &resp.Diagnostics)
 	if !resp.Diagnostics.HasError() {
 		r.refresh(ctx, &plan, &resp.State, &resp.Diagnostics)
@@ -175,6 +183,20 @@ func (r *qualityDefinitionResource) refresh(ctx context.Context, state *qualityD
 	diagnostics.Append(target.Set(ctx, state)...)
 }
 
+func (r *qualityDefinitionResource) fetch(ctx context.Context, id int64, diagnostics *diag.Diagnostics) (*qualityDefinitionAPI, bool) {
+	response, err := r.client.Do(ctx, http.MethodGet, "/api/v1/qualitydefinition/"+strconv.FormatInt(id, 10), nil)
+	if err != nil {
+		diagnostics.AddError("Unable to read quality definition", err.Error())
+		return nil, false
+	}
+	var current qualityDefinitionAPI
+	if json.Unmarshal(response.Body, &current) != nil || current.ID != id || current.Quality.ID < 1 {
+		diagnostics.AddError("Invalid Chaptarr response", "Chaptarr returned an invalid quality-definition document.")
+		return nil, false
+	}
+	return &current, true
+}
+
 func mergeQualityDefinitionPlan(plan qualityDefinitionModel, current *qualityDefinitionAPI) {
 	if !plan.MinimumSize.IsNull() && !plan.MinimumSize.IsUnknown() {
 		value := plan.MinimumSize.ValueFloat64()
@@ -184,18 +206,6 @@ func mergeQualityDefinitionPlan(plan qualityDefinitionModel, current *qualityDef
 		value := plan.MaximumSize.ValueFloat64()
 		current.MaximumSize = &value
 	}
-}
-
-func qualityDefinitionFromModel(model qualityDefinitionModel, id int64) qualityDefinitionAPI {
-	return qualityDefinitionAPI{ID: id, Quality: qualityReference{ID: model.QualityID.ValueInt64(), Name: model.QualityName.ValueString()}, Title: model.Title.ValueString(), GroupName: model.GroupName.ValueString(), GroupWeight: model.GroupWeight.ValueInt64(), Weight: model.Weight.ValueInt64(), MinimumSize: floatPointer(model.MinimumSize), MaximumSize: floatPointer(model.MaximumSize)}
-}
-
-func floatPointer(value types.Float64) *float64 {
-	if value.IsNull() || value.IsUnknown() {
-		return nil
-	}
-	result := value.ValueFloat64()
-	return &result
 }
 
 func nullableFloat(value *float64) types.Float64 {
