@@ -552,21 +552,42 @@ func isTransientNetworkError(ctx context.Context, err error) bool {
 		errors.Is(err, syscall.ECONNABORTED)
 }
 
+// retryDelay converts a Retry-After header into a wait bounded to
+// [0, maximum]. Per RFC 9110 section 10.2.3 the value is either
+// delay-seconds (1*DIGIT) or an HTTP-date; anything else uses fallback.
+// Values too large to represent saturate to maximum rather than overflowing.
 func retryDelay(value string, now time.Time, fallback, maximum time.Duration) time.Duration {
 	value = strings.TrimSpace(value)
 	delay := fallback
-	if seconds, err := strconv.ParseFloat(value, 64); err == nil && seconds >= 0 {
-		delay = time.Duration(seconds * float64(time.Second))
+	if isDelaySeconds(value) {
+		seconds, err := strconv.ParseInt(value, 10, 64)
+		if err != nil || seconds > int64(maximum/time.Second) {
+			delay = maximum
+		} else {
+			delay = time.Duration(seconds) * time.Second
+		}
 	} else if retryAt, err := http.ParseTime(value); err == nil {
 		delay = retryAt.Sub(now)
-		if delay < 0 {
-			delay = 0
-		}
+	}
+	if delay < 0 {
+		return 0
 	}
 	if delay > maximum {
 		return maximum
 	}
 	return delay
+}
+
+func isDelaySeconds(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 func waitForRetry(ctx context.Context, delay time.Duration) error {

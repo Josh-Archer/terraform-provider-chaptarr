@@ -37,7 +37,7 @@ func (r *tagResource) Metadata(_ context.Context, req resource.MetadataRequest, 
 }
 func (r *tagResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{MarkdownDescription: "Manage a Chaptarr tag. Associations to other objects are observed separately through the tag-details data source and are not mutated by this resource.", Attributes: map[string]schema.Attribute{
-		"id": schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}, "label": schema.StringAttribute{Required: true},
+		"id": schema.StringAttribute{Computed: true, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}, "label": schema.StringAttribute{Required: true, MarkdownDescription: "Tag label. Chaptarr stores labels trimmed and lowercased; state keeps the configured spelling while it normalizes to the stored label, so `Kids` and `kids` refer to the same tag."},
 	}}
 }
 func (r *tagResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
@@ -107,6 +107,22 @@ func (r *tagResource) refresh(ctx context.Context, state *tagModel, target *tfsd
 		diagnostics.AddError("Invalid Chaptarr response", "Chaptarr returned an invalid tag document.")
 		return
 	}
-	state.ID, state.Label = types.StringValue(strconv.FormatInt(current.ID, 10)), types.StringValue(current.Label)
+	state.ID, state.Label = types.StringValue(strconv.FormatInt(current.ID, 10)), tagLabelState(state.Label, current.Label)
 	diagnostics.Append(target.Set(ctx, state)...)
+}
+
+// tagLabelState keeps the configured spelling of a tag label when Chaptarr's
+// stored label is just its normalized form. Chaptarr lowercases labels on
+// create and update, and the provider trims them before sending, so writing
+// the server value back verbatim would make Terraform report an inconsistent
+// result for a label such as "Kids". Any other server-side value is drift.
+func tagLabelState(prior types.String, server string) types.String {
+	if !prior.IsNull() && !prior.IsUnknown() && normalizeTagLabel(prior.ValueString()) == server {
+		return prior
+	}
+	return types.StringValue(server)
+}
+
+func normalizeTagLabel(label string) string {
+	return strings.ToLower(strings.TrimSpace(label))
 }
