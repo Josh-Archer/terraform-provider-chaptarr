@@ -116,6 +116,12 @@ func TestImporterCLIOutputValidates(t *testing.T) {
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "theme": "dark"})
 			return
 		}
+		if r.URL.Path == "/api/v1/tag" {
+			// Template sequences and control characters must survive as literal text.
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode([]any{map[string]any{"id": 7, "label": "release ${year} 100%{x}\a"}})
+			return
+		}
 		http.NotFound(w, r)
 	}))
 	defer server.Close()
@@ -130,6 +136,9 @@ func TestImporterCLIOutputValidates(t *testing.T) {
 	generated, err := os.ReadFile(filepath.Join(outputDir, "main.tf"))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !strings.Contains(string(generated), `"release $${year} 100%%{x}\u0007"`) {
+		t.Fatalf("generated tag label is not HCL-escaped:\n%s", generated)
 	}
 	if !strings.Contains(string(generated), `version = "~> 0.11"`) {
 		t.Fatalf("generated provider configuration:\n%s", generated)
