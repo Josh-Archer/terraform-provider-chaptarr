@@ -36,7 +36,7 @@ resource "chaptarr_postgres_database" "main" {
 ## Attribute Reference
 
 - `id` - Resource identifier (`server_host:server_port:role_name`), built from resolved values (port defaults to 5432, role to `chaptarr`) and recomputed on update. Import with this format to populate `server_host`, `server_port` and `role_name`.
-- `is_healthy` - (Boolean) Last successful create or update result.
+- `is_healthy` - (Boolean) Last successful create or update result. It does not test that the role can log in, and refresh does not re-check it.
 
 ## Credential and state handling
 
@@ -46,6 +46,13 @@ update that needs database authentication, but they are unavailable during a
 refresh. Refresh therefore only removes any legacy credential fields from the
 current state and preserves `is_healthy` as the last successful mutation
 result; it does not contact PostgreSQL or the Vaultwarden bridge.
+
+The provider hashes the role password into a SCRAM-SHA-256 verifier before it
+sends `CREATE ROLE` or `ALTER ROLE`, so the cleartext does not reach the server
+or its statement logs. The role's stored password is therefore SCRAM-SHA-256
+even when the server's `password_encryption` is `md5`; clients must support
+SCRAM (PostgreSQL 10 or later). Passwords outside printable ASCII are sent as
+cleartext so the server can apply its own SASLprep normalization.
 
 This release cleans credentials from the current state on upgrade or refresh.
 It cannot erase historical versions retained by a remote-state backend. Rotate
