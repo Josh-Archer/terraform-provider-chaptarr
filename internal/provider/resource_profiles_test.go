@@ -927,3 +927,72 @@ func dataSourceRequest(t *testing.T, instance datasource.DataSource, overrides m
 	raw := tftypes.NewValue(typeValue, values)
 	return datasource.ReadRequest{Config: tfsdk.Config{Raw: raw, Schema: schemaResponse.Schema}}, &datasource.ReadResponse{State: tfsdk.State{Raw: raw, Schema: schemaResponse.Schema}}
 }
+
+func TestQualityDefinitionUpdatePreservesServerOwnedFields(t *testing.T) {
+	t.Parallel()
+	document := map[string]any{"id": 7, "quality": map[string]any{"id": 12, "name": "M4B", "isConversionTarget": false}, "title": "M4B Audiobook", "groupName": "Audio", "groupWeight": 3, "weight": 9, "minSize": 0.0, "maxSize": 350.0}
+	puts := []map[string]any{}
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		switch request.Method + " " + request.URL.Path {
+		case "GET /api/v1/qualitydefinition/7":
+			_ = json.NewEncoder(writer).Encode(document)
+		case "PUT /api/v1/qualitydefinition/7":
+			var body map[string]any
+			if err := json.NewDecoder(request.Body).Decode(&body); err != nil {
+				t.Errorf("invalid PUT body: %v", err)
+			}
+			puts = append(puts, body)
+			document = body
+			writer.WriteHeader(http.StatusAccepted)
+			_ = json.NewEncoder(writer).Encode(body)
+		default:
+			t.Errorf("unexpected request %s %s", request.Method, request.URL.RequestURI())
+			writer.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+	apiClient, _ := client.New(client.Config{BaseURL: server.URL, APIKey: "quality-definition-key", UserAgent: "test/1.0"})
+	instance := &qualityDefinitionResource{client: apiClient}
+	// Mirror a plan in which only maximum_size changed and the computed
+	// server-owned attributes are unknown (no prior-state plan modifier applied).
+	model := qualityDefinitionModel{ID: types.StringValue("7"), QualityID: types.Int64Value(12), QualityName: types.StringUnknown(), Title: types.StringUnknown(), GroupName: types.StringUnknown(), GroupWeight: types.Int64Unknown(), Weight: types.Int64Unknown(), MinimumSize: types.Float64Value(0), MaximumSize: types.Float64Value(600)}
+	plan := stateForResource(t, instance, model)
+	updated := &resource.UpdateResponse{State: emptyStateForResource(t, instance)}
+	instance.Update(t.Context(), resource.UpdateRequest{Plan: tfsdk.Plan(plan), Config: tfsdk.Config(plan)}, updated)
+	if updated.Diagnostics.HasError() {
+		t.Fatalf("quality definition update failed: %v", updated.Diagnostics)
+	}
+	if len(puts) != 1 {
+		t.Fatalf("expected one PUT, got %d", len(puts))
+	}
+	body := puts[0]
+	quality, _ := body["quality"].(map[string]any)
+	if body["title"] != "M4B Audiobook" || body["groupName"] != "Audio" || body["groupWeight"] != 3.0 || body["weight"] != 9.0 || quality["name"] != "M4B" || quality["id"] != 12.0 || body["maxSize"] != 600.0 || body["minSize"] != 0.0 {
+		t.Fatalf("update overwrote server-owned fields: %#v", body)
+	}
+	var state qualityDefinitionModel
+	updated.Diagnostics.Append(updated.State.Get(t.Context(), &state)...)
+	if updated.Diagnostics.HasError() || state.Title.ValueString() != "M4B Audiobook" || state.Weight.ValueInt64() != 9 || state.GroupWeight.ValueInt64() != 3 || state.MaximumSize.ValueFloat64() != 600 {
+		t.Fatalf("unexpected state after update: %#v diagnostics=%v", state, updated.Diagnostics)
+	}
+}
+
+func TestQualityDefinitionServerOwnedAttributesKeepPriorState(t *testing.T) {
+	t.Parallel()
+	response := &resource.SchemaResponse{}
+	(&qualityDefinitionResource{}).Schema(t.Context(), resource.SchemaRequest{}, response)
+	for _, name := range []string{"quality_name", "title", "group_name", "group_weight", "weight"} {
+		switch typed := response.Schema.Attributes[name].(type) {
+		case resourceschema.StringAttribute:
+			if len(typed.PlanModifiers) == 0 {
+				t.Fatalf("%s must keep its prior state value when unchanged", name)
+			}
+		case resourceschema.Int64Attribute:
+			if len(typed.PlanModifiers) == 0 {
+				t.Fatalf("%s must keep its prior state value when unchanged", name)
+			}
+		default:
+			t.Fatalf("unexpected type for %s: %T", name, typed)
+		}
+	}
+}

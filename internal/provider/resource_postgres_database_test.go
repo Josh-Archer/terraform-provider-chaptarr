@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"database/sql/driver"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -49,10 +50,6 @@ func TestPostgresDatabaseHelperGetters(t *testing.T) {
 		t.Errorf("expected \"chaptarr-main\", got %s", got)
 	}
 
-	if got := escapeLiteral("pwd'with'quotes"); got != "pwd''with''quotes" {
-		t.Errorf("expected pwd''with''quotes, got %s", got)
-	}
-
 	if got := grantRoleMembershipSQL("chaptarr", "admin"); got != `GRANT "chaptarr" TO "admin";` {
 		t.Errorf("expected %s, got %s", `GRANT "chaptarr" TO "admin";`, got)
 	}
@@ -67,6 +64,62 @@ func TestPostgresDatabaseHelperGetters(t *testing.T) {
 
 	if got := escapeDSNLiteral(`token'with\'quotes`); got != `'token\'with\\\'quotes'` {
 		t.Errorf(`expected 'token\'with\\\'quotes', got %s`, got)
+	}
+}
+
+// The expected verifier was produced by PostgreSQL 17 itself:
+// CREATE ROLE vec LOGIN PASSWORD 'pencil' and then reading pg_authid.
+func TestPostgresDatabaseScramVerifierMatchesPostgres(t *testing.T) {
+	t.Parallel()
+
+	salt, err := base64.StdEncoding.DecodeString("aAY7zXGzZ/+hD/Ch4sIBzQ==")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := scramSHA256VerifierWithSalt("pencil", salt, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "SCRAM-SHA-256$4096:aAY7zXGzZ/+hD/Ch4sIBzQ==$Jgqj0IBoeoeiKAaTy2uDENNj84K7V44Ql/13I6CUDag=:B5lwAutoCy7oxW711pRDb7HRgNzD9s2bvCp5cNOY+lY="
+	if got != want {
+		t.Fatalf("verifier mismatch:\n got %s\nwant %s", got, want)
+	}
+}
+
+func TestPostgresDatabaseRolePasswordSQLOmitsCleartext(t *testing.T) {
+	t.Parallel()
+
+	const password = `SYNTHETIC_ROLE_SECRET_'quote'_\backslash`
+	for _, verb := range []string{"CREATE", "ALTER"} {
+		got := roleLoginPasswordSQL(verb, `app"role`, password)
+		if strings.Contains(got, "SYNTHETIC_ROLE_SECRET") {
+			t.Fatalf("%s statement contains the cleartext password: %s", verb, got)
+		}
+		prefix := verb + ` ROLE "app""role" WITH LOGIN PASSWORD 'SCRAM-SHA-256$4096:`
+		if !strings.HasPrefix(got, prefix) || !strings.HasSuffix(got, "';") {
+			t.Fatalf("unexpected %s statement: %s", verb, got)
+		}
+	}
+	// A fresh salt per statement: two verifiers for one password differ.
+	first := roleLoginPasswordSQL("ALTER", "r", password)
+	second := roleLoginPasswordSQL("ALTER", "r", password)
+	if first == second {
+		t.Fatal("expected a random salt for each verifier")
+	}
+}
+
+func TestPostgresDatabaseRolePasswordSQLFallsBackForNonASCII(t *testing.T) {
+	t.Parallel()
+
+	// SASLprep may rewrite non-ASCII passwords, so the server must hash them.
+	for _, password := range []string{"pässwörd'x", "tab\tpassword", ""} {
+		if _, err := scramSHA256VerifierWithSalt(password, []byte("0123456789abcdef"), 4096); err == nil {
+			t.Fatalf("expected %q to be left to the server", password)
+		}
+	}
+	got := roleLoginPasswordSQL("ALTER", "r", `pässwörd'\x`)
+	if got != `ALTER ROLE "r" WITH LOGIN PASSWORD E'pässwörd''\\x';` {
+		t.Fatalf("unexpected fallback statement: %s", got)
 	}
 }
 
