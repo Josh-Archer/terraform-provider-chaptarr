@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.11.28](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.27...v0.11.28) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** retry Docker Hub fetches when starting native Chaptarr ([#160](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/160)) ([5966086](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/5966086147fb178e2d1a418ae002184980ef1c45))
+* **client:** bound Retry-After parsing so huge or Inf values cannot skip backoff ([#163](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/163)) ([599ed3c](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/599ed3ccfc4bb02cb508128b85ab4e21c812b337))
+* default test_before_apply and allow_destroy to false in plan and state ([#165](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/165)) ([7dbc0f6](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/7dbc0f67520f9c8da96d9743cbd9383693593ea4))
+* hash postgres role passwords client-side and pin release GoReleaser ([#161](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/161)) ([ebf4711](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/ebf4711e26bb72d85bffe2f5b70d80ce25a69a90))
+* **importer:** quote generated strings as HCL, not Go literals ([#167](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/167)) ([cf950fc](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/cf950fc501e911bf32a66546b3caf1bc15641967))
+* **quality_definition:** preserve server-owned fields on update ([#171](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/171)) ([83daebd](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/83daebde470e0aad6a19768925e8f76dee03985c))
+* reconcile OpenAPI drift for Chaptarr v0.9.1000 ([#151](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/151)) ([8a448d9](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/8a448d97aa49aa5696a9ff05f63a6b66a036831b))
+* **tag:** keep configured label when Chaptarr lowercases it ([#169](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/169)) ([4974e6f](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/4974e6f32e794680edbfecf51973f90fdf9f4749))
+
+
+### Build System
+
+* **deps:** bump crazy-max/ghaction-import-gpg from 7.0.0 to 7.1.0 ([#158](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/158)) ([00f6cb5](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/00f6cb50e60302bae976b8bf7524280254cb159a))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.3 ([#173](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/173)) ([3155720](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/315572037f9d1a11e5367c74070dd78801432ef7))
+* **deps:** bump the codeql-action group across 1 directory with 3 updates ([#172](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/172)) ([b6e3bee](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/b6e3beed1c067301cac2362f42b221e87ec4e2f3))
+* **deps:** bump the codeql-action group with 3 updates ([#157](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/157)) ([de778ad](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/de778ad5747c9bc3d4d6931463160791402bfe52))
+
+
+### Continuous Integration
+
+* check PR titles and note the TLS confirmation change in the CHANGELOG ([#153](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/153)) ([969e5ad](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/969e5ad44fdb8561b085f5fd4f5419fc1898216f))
+
 ## [0.11.27](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.26...v0.11.27) (2026-12-01)
 
 
