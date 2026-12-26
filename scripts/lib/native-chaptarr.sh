@@ -16,19 +16,22 @@ native_start() {
   esac
   local accept='application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json'
   local registry=https://registry-1.docker.io/v2 token index manifest layer
-  token="$(curl -fsS "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${repo}:pull" | jq -r .token)"
+  # Docker Hub sometimes resets a connection mid-pull (curl exit 35/56).
+  # Retry those; digests are still checked below, so a retry cannot change what runs.
+  local -a fetch=(curl --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20)
+  token="$("${fetch[@]}" -fsS "https://auth.docker.io/token?service=registry.docker.io&scope=repository:${repo}:pull" | jq -r .token)"
   mkdir -p "${work}/root" "${work}/data"
-  index="$(curl -fsS -H "Authorization: Bearer ${token}" -H "Accept: ${accept}" "${registry}/${repo}/manifests/${digest}")"
+  index="$("${fetch[@]}" -fsS -H "Authorization: Bearer ${token}" -H "Accept: ${accept}" "${registry}/${repo}/manifests/${digest}")"
   if [[ "$(printf '%s' "${index}" | sha256sum | cut -d' ' -f1)" != "${digest#sha256:}" ]]; then
     echo "Image index digest mismatch for ${image}." >&2; return 1
   fi
   manifest="$(printf '%s' "${index}" | jq -r --arg a "${arch}" '.manifests[]? | select(.platform.os=="linux" and .platform.architecture==$a) | .digest' | head -n1)"
   if [[ -n "${manifest}" ]]; then
-    index="$(curl -fsS -H "Authorization: Bearer ${token}" -H "Accept: ${accept}" "${registry}/${repo}/manifests/${manifest}")"
+    index="$("${fetch[@]}" -fsS -H "Authorization: Bearer ${token}" -H "Accept: ${accept}" "${registry}/${repo}/manifests/${manifest}")"
     [[ "$(printf '%s' "${index}" | sha256sum | cut -d' ' -f1)" == "${manifest#sha256:}" ]] || { echo "Platform manifest digest mismatch." >&2; return 1; }
   fi
   for layer in $(printf '%s' "${index}" | jq -r '.layers[].digest'); do
-    curl -fsSL -H "Authorization: Bearer ${token}" -o "${work}/layer" "${registry}/${repo}/blobs/${layer}"
+    "${fetch[@]}" -fsSL -H "Authorization: Bearer ${token}" -o "${work}/layer" "${registry}/${repo}/blobs/${layer}"
     [[ "$(sha256sum "${work}/layer" | cut -d' ' -f1)" == "${layer#sha256:}" ]] || { echo "Layer digest mismatch." >&2; return 1; }
     tar -xzf "${work}/layer" -C "${work}/root" --no-same-owner --no-same-permissions --exclude='dev/*' 2>/dev/null || true
     rm -f "${work}/layer"
