@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -85,7 +86,8 @@ func (r *remotePathMappingResource) Schema(_ context.Context, _ resource.SchemaR
 			"remote_path": schema.StringAttribute{Required: true, MarkdownDescription: "Remote download-client path."},
 			"local_path":  schema.StringAttribute{Required: true, MarkdownDescription: "Existing local Chaptarr path."},
 			"test_before_apply": schema.BoolAttribute{
-				Optional: true, MarkdownDescription: "Opt in to Chaptarr's network/filesystem connection probe before create or update. Defaults to false.",
+				Optional: true, Computed: true, Default: booldefault.StaticBool(false),
+				MarkdownDescription: "Opt in to Chaptarr's network/filesystem connection probe before create or update. Defaults to false.",
 			},
 			"last_test_is_mapped":              schema.BoolAttribute{Computed: true},
 			"last_test_local_path_exists":      schema.BoolAttribute{Computed: true},

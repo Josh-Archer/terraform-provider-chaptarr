@@ -519,6 +519,82 @@ func TestRetryDelayParsingIsBounded(t *testing.T) {
 	}
 }
 
+func TestRetryDelayRejectsOverflowAndNonRFCValues(t *testing.T) {
+	t.Parallel()
+
+	now := time.Date(2026, time.August, 9, 12, 0, 0, 0, time.UTC)
+	const fallback = 200 * time.Millisecond
+	const maximum = 30 * time.Second
+	cases := map[string]time.Duration{
+		"":                     fallback,
+		"0":                    0,
+		"5":                    5 * time.Second,
+		" 7 ":                  7 * time.Second,
+		"30":                   maximum,
+		"31":                   maximum,
+		"10000000000":          maximum,
+		"99999999999999999999": maximum,
+		"1e300":                fallback,
+		"Inf":                  fallback,
+		"+Inf":                 fallback,
+		"NaN":                  fallback,
+		"1.5":                  fallback,
+		"-5":                   fallback,
+		"+5":                   fallback,
+		"0x10":                 fallback,
+		"soon":                 fallback,
+		now.Add(-time.Hour).Format(http.TimeFormat):      0,
+		now.Add(2 * time.Second).Format(http.TimeFormat): 2 * time.Second,
+	}
+	for value, want := range cases {
+		if got := retryDelay(value, now, fallback, maximum); got != want {
+			t.Errorf("retryDelay(%q) = %s, want %s", value, got, want)
+		}
+		if got := retryDelay(value, now, fallback, maximum); got < 0 || got > maximum {
+			t.Errorf("retryDelay(%q) = %s is outside [0, %s]", value, got, maximum)
+		}
+	}
+}
+
+func TestDoWaitsCappedDelayForOverflowingRetryAfter(t *testing.T) {
+	t.Parallel()
+
+	for _, header := range []string{"10000000000", "Inf"} {
+		t.Run(header, func(t *testing.T) {
+			t.Parallel()
+
+			var attempts atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if attempts.Add(1) == 1 {
+					w.Header().Set("Retry-After", header)
+					w.WriteHeader(http.StatusTooManyRequests)
+					return
+				}
+				_, _ = w.Write([]byte(`{}`))
+			}))
+			defer server.Close()
+
+			client := newTestClient(t, server.URL)
+			client.retryDelay = 150 * time.Millisecond
+			client.maxRetryAfter = 300 * time.Millisecond
+			start := time.Now()
+			if _, err := client.Do(context.Background(), http.MethodGet, "/api/v1/system/status", nil); err != nil {
+				t.Fatalf("Do returned an error: %v", err)
+			}
+			elapsed := time.Since(start)
+			if attempts.Load() != 2 {
+				t.Fatalf("attempts = %d, want 2", attempts.Load())
+			}
+			// "10000000000" saturates to the 300ms cap; "Inf" is not RFC
+			// delay-seconds and uses the 150ms fallback. Either way the
+			// client must not retry immediately.
+			if elapsed < 140*time.Millisecond {
+				t.Fatalf("retry happened after %s; Retry-After %q skipped backoff", elapsed, header)
+			}
+		})
+	}
+}
+
 func newTestClient(t *testing.T, baseURL string) *Client {
 	t.Helper()
 	client, err := New(Config{
