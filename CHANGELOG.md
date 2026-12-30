@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.11.29](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.28...v0.11.29) (2026-12-30)
+
+
+### Continuous Integration
+
+* restore owner identity for daily vulnerability scan ([#178](https://github.com/Josh-Archer/terraform-provider-chaptarr/issues/178)) ([278695a](https://github.com/Josh-Archer/terraform-provider-chaptarr/commit/278695abf82f6bd8a453480d4ab72edc66d035f9))
+
 ## [0.11.28](https://github.com/Josh-Archer/terraform-provider-chaptarr/compare/v0.11.27...v0.11.28) (2026-12-28)
 
 
